@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="175.0mm" height="115.18mm" viewBox="0 0 683.11 449.62" style="background:#fff">
+<g stroke="#000" stroke-width="1.32" stroke-linecap="round" stroke-linejoin="round" fill="none">
+<line x1="280.89" y1="135.38" x2="292.89" y2="135.38"/>
+<line x1="280.89" y1="255.38" x2="292.89" y2="255.38"/>
+<line x1="64.89" y1="267.38" x2="112.89" y2="267.38"/>
+<line x1="280.89" y1="195.38" x2="292.89" y2="195.38"/>
+<line x1="64.89" y1="219.38" x2="112.89" y2="219.38"/>
+<line x1="340.89" y1="363.38" x2="340.89" y2="327.38"/>
+<line x1="196.89" y1="351.38" x2="340.89" y2="351.38"/>
+<line x1="196.89" y1="351.38" x2="196.89" y2="327.38"/>
+<line x1="64.89" y1="171.38" x2="112.89" y2="171.38"/>
+<line x1="88.89" y1="171.38" x2="88.89" y2="123.38"/>
+<line x1="88.89" y1="123.38" x2="112.89" y2="123.38"/>
+<line x1="64.89" y1="171.38" x2="64.89" y2="147.38"/>
+<circle cx="88.89" cy="171.38" r="2.04" fill="#000" stroke="none"/>
+<circle cx="340.89" cy="351.38" r="2.04" fill="#000" stroke="none"/>
+<rect x="124.89" y="75.38" width="144.0" height="240.0"/>
+<polyline points="124.89,123.38 112.89,123.38"/>
+<polyline points="124.89,171.38 112.89,171.38"/>
+<polyline points="124.89,219.38 112.89,219.38"/>
+<polyline points="124.89,267.38 112.89,267.38"/>
+<polyline points="268.89,255.38 280.89,255.38"/>
+<polyline points="268.89,195.38 280.89,195.38"/>
+<polyline points="268.89,135.38 280.89,135.38"/>
+<polyline points="196.89,315.38 196.89,327.38"/>
+<rect x="304.89" y="75.38" width="72.0" height="240.0"/>
+<polyline points="304.89,135.38 292.89,135.38"/>
+<polyline points="304.89,195.38 292.89,195.38"/>
+<polyline points="304.89,255.38 292.89,255.38"/>
+<polyline points="340.89,315.38 340.89,327.38"/>
+<polyline points="340.89,363.38 340.89,369.62"/>
+<polyline points="328.89,369.62 352.89,369.62"/>
+<polyline points="332.73,374.9 349.05,374.9"/>
+<polyline points="336.57,380.18 345.21,380.18"/>
+<polyline points="64.89,147.38 64.89,140.66"/>
+<polyline points="71.61,140.66 58.17,140.66"/>
+<polyline points="64.89,219.38 54.81,219.38"/>
+<polygon points="54.81,226.1 48.09,226.1 42.33,219.38 48.09,212.66 54.81,212.66"/>
+<polyline points="64.89,267.38 54.81,267.38"/>
+<polygon points="54.81,274.1 48.09,274.1 42.33,267.38 48.09,260.66 54.81,260.66"/>
+<text x="64.89" y="122.76" font-size="12.48" textLength="30.53" lengthAdjust="spacingAndGlyphs" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" stroke="none" fill="#000" dominant-baseline="central">V3V3</text>
+<text x="196.89" y="188.2" font-size="12.48" textLength="15.95" lengthAdjust="spacingAndGlyphs" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" stroke="none" fill="#000" dominant-baseline="central">U4</text>
+<text x="196.89" y="202.56" font-size="12.48" textLength="61.04" lengthAdjust="spacingAndGlyphs" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" stroke="none" fill="#000" dominant-baseline="central">TCA9517A</text>
+<text x="340.89" y="51.26" font-size="12.48" textLength="13.18" lengthAdjust="spacingAndGlyphs" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" stroke="none" fill="#000" dominant-baseline="central">J4</text>
+<text x="340.89" y="65.61" font-size="12.48" textLength="15.26" lengthAdjust="spacingAndGlyphs" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" stroke="none" fill="#000" dominant-baseline="central">4P</text>
+<text x="53.37" y="195.24" font-size="12.48" textLength="39.54" lengthAdjust="spacingAndGlyphs" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" stroke="none" fill="#000" dominant-baseline="central">SDA_L</text>
+<text x="53.37" y="243.24" font-size="12.48" textLength="38.15" lengthAdjust="spacingAndGlyphs" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" stroke="none" fill="#000" dominant-baseline="central">SCL_L</text>
+<text x="129.21" y="123.38" font-size="12.48" textLength="34.67" lengthAdjust="spacingAndGlyphs" text-anchor="start" font-family="Helvetica,Arial,sans-serif" stroke="none" fill="#000" dominant-baseline="central">VCCB</text>
+<text x="129.21" y="171.38" font-size="12.48" textLength="17.33" lengthAdjust="spacingAndGlyphs" text-anchor="start" font-family="Helvetica,Arial,sans-serif" stroke="none" fill="#000" dominant-baseline="central">EN</text>
+<text x="129.21" y="219.38" font-size="12.48" textLength="33.98" lengthAdjust="spacingAndGlyphs" text-anchor="start" font-family="Helvetica,Arial,sans-serif" stroke="none" fill="#000" dominant-baseline="central">SDAB</text>
+<text x="129.21" y="267.38" font-size="12.48" textLength="32.6" lengthAdjust="spacingAndGlyphs" text-anchor="start" font-family="Helvetica,Arial,sans-serif" stroke="none" fill="#000" dominant-baseline="central">SCLB</text>
+<text x="264.57" y="255.38" font-size="12.48" textLength="32.6" lengthAdjust="spacingAndGlyphs" text-anchor="end" font-family="Helvetica,Arial,sans-serif" stroke="none" fill="#000" dominant-baseline="central">SCLA</text>
+<text x="264.57" y="195.38" font-size="12.48" textLength="33.98" lengthAdjust="spacingAndGlyphs" text-anchor="end" font-family="Helvetica,Arial,sans-serif" stroke="none" fill="#000" dominant-baseline="central">SDAA</text>
+<text x="264.57" y="135.38" font-size="12.48" textLength="34.67" lengthAdjust="spacingAndGlyphs" text-anchor="end" font-family="Helvetica,Arial,sans-serif" stroke="none" fill="#000" dominant-baseline="central">VCCA</text>
+<text x="196.89" y="311.06" font-size="12.48" textLength="27.73" lengthAdjust="spacingAndGlyphs" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" stroke="none" fill="#000" dominant-baseline="central">GND</text>
+<text x="292.89" y="151.7" font-size="12.48" textLength="6.94" lengthAdjust="spacingAndGlyphs" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" stroke="none" fill="#000" dominant-baseline="central">1</text>
+<text x="309.21" y="195.38" font-size="12.48" textLength="6.94" lengthAdjust="spacingAndGlyphs" text-anchor="start" font-family="Helvetica,Arial,sans-serif" stroke="none" fill="#000" dominant-baseline="central">3</text>
+<text x="292.89" y="239.06" font-size="12.48" textLength="6.94" lengthAdjust="spacingAndGlyphs" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" stroke="none" fill="#000" dominant-baseline="central">4</text>
+<text x="340.89" y="311.06" font-size="12.48" textLength="6.94" lengthAdjust="spacingAndGlyphs" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" stroke="none" fill="#000" dominant-baseline="central">2</text>
+<text x="412.89" y="243.38" font-size="12.48" textLength="211.51" lengthAdjust="spacingAndGlyphs" text-anchor="start" font-family="Helvetica,Arial,sans-serif" stroke="none" fill="#000" dominant-baseline="central">HOST_3V3 由模块经 J4-1 送入 VCCA</text>
+<text x="340.89" y="407.78" font-size="12.48" textLength="308.62" lengthAdjust="spacingAndGlyphs" text-anchor="start" font-family="Helvetica,Arial,sans-serif" stroke="none" fill="#000" dominant-baseline="central">上拉 R9/R10 低侧→V3V3，R11/R12 高侧→HOST_3V3</text>
+</g></svg>

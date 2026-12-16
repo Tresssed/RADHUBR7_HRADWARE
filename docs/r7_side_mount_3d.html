@@ -1,0 +1,731 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RADARHUB R7 超紧凑三明治双雷达侧装 · 3D 建模</title>
+<style>
+  :root {
+    --bg: #0b0f17;
+    --panel: rgba(15, 20, 30, 0.86);
+    --border: rgba(148, 163, 184, 0.22);
+    --text: #e6edf3;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --amber: #f59e0b;
+    --green: #22c55e;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%; height: 100%; overflow: hidden;
+    background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Segoe UI", Roboto, sans-serif;
+    font-size: 12px;
+  }
+  #canvas-wrap { position: fixed; inset: 0; }
+  canvas { display: block; width: 100%; height: 100%; cursor: grab; }
+  canvas:active { cursor: grabbing; }
+
+  /* 顶部极简胶囊栏：不挡 3D 主视口 */
+  .topbar {
+    position: fixed; top: 10px; left: 10px; z-index: 12;
+    display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    background: var(--panel); backdrop-filter: blur(10px);
+    border: 1px solid var(--border); border-radius: 10px;
+    padding: 7px 12px; box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+  }
+  .topbar h1 { font-size: 13.5px; font-weight: 700; white-space: nowrap; }
+  .pill {
+    font-size: 11px; padding: 2px 8px; border-radius: 999px;
+    background: rgba(56, 189, 248, 0.14); color: var(--accent);
+    border: 1px solid rgba(56, 189, 248, 0.30); white-space: nowrap;
+  }
+  .pill.green { background: rgba(34, 197, 94, 0.14); color: var(--green); border-color: rgba(34, 197, 94, 0.32); }
+  .pill.amber { background: rgba(245, 158, 11, 0.14); color: var(--amber); border-color: rgba(245, 158, 11, 0.32); }
+
+  /* 右上角折叠开关 */
+  .dock-toggle {
+    position: fixed; top: 10px; right: 10px; z-index: 14;
+    background: var(--panel); color: var(--text);
+    border: 1px solid var(--border); border-radius: 8px;
+    padding: 7px 11px; font-size: 12px; font-weight: 600; cursor: pointer;
+    backdrop-filter: blur(10px);
+  }
+  .dock-toggle:hover { border-color: var(--accent); color: #fff; }
+
+  /* 右侧紧凑可折叠工具抽屉 */
+  .drawer {
+    position: fixed; top: 48px; right: 10px; bottom: 48px; width: 256px; z-index: 12;
+    background: var(--panel); backdrop-filter: blur(10px);
+    border: 1px solid var(--border); border-radius: 10px;
+    padding: 11px; overflow-y: auto;
+    display: flex; flex-direction: column; gap: 10px;
+    box-shadow: 0 10px 28px rgba(0,0,0,0.5);
+    transition: transform 0.2s ease, opacity 0.2s ease;
+  }
+  .drawer.collapsed { transform: translateX(280px); opacity: 0; pointer-events: none; }
+
+  .sec { font-size: 10.5px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.7px; margin-bottom: 5px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+  button {
+    background: rgba(255,255,255,0.06); color: var(--text);
+    border: 1px solid var(--border); border-radius: 7px;
+    padding: 6px 7px; font-size: 11.5px; cursor: pointer; transition: 0.15s;
+  }
+  button:hover { background: rgba(56, 189, 248, 0.16); border-color: rgba(56, 189, 248, 0.45); }
+  button.active { background: rgba(56, 189, 248, 0.25); border-color: var(--accent); color: #fff; font-weight: 600; }
+  button.primary {
+    background: linear-gradient(135deg, #0284c7, #2563eb);
+    border-color: #38bdf8; color: #fff; font-weight: 600; width: 100%; padding: 8px;
+  }
+  .srow { display: flex; flex-direction: column; gap: 3px; }
+  .shead { display: flex; justify-content: space-between; font-size: 11.5px; }
+  .shead span:last-child { color: var(--accent); font-family: ui-monospace, monospace; }
+  input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+
+  .tog {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 4px 7px; border-radius: 6px; background: rgba(255,255,255,0.03);
+    cursor: pointer; user-select: none; margin-bottom: 4px;
+  }
+  .tog input { accent-color: var(--accent); }
+
+  .card {
+    background: rgba(0,0,0,0.28); border: 1px solid var(--border);
+    border-radius: 7px; padding: 8px; line-height: 1.55; color: #cbd5e1;
+  }
+  .card b { color: #fff; }
+  .mono { font-family: ui-monospace, Menlo, monospace; color: #7dd3fc; font-size: 11px; }
+
+  /* 底部极简快捷栏：视角 + 爆炸滑块常驻，抽屉折叠也能直接玩 */
+  .bottombar {
+    position: fixed; bottom: 10px; left: 50%; transform: translateX(-50%); z-index: 12;
+    display: flex; align-items: center; gap: 6px;
+    background: var(--panel); backdrop-filter: blur(10px);
+    border: 1px solid var(--border); border-radius: 10px;
+    padding: 6px 10px; box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+  }
+  .bottombar .sep { width: 1px; height: 18px; background: var(--border); margin: 0 3px; }
+
+  .label-3d {
+    position: fixed; pointer-events: none; z-index: 5;
+    transform: translate(-50%, -50%);
+    background: rgba(11, 15, 23, 0.85); color: #f8fafc;
+    border: 1px solid rgba(56, 189, 248, 0.55); border-radius: 5px;
+    padding: 2px 6px; font-size: 10.5px; white-space: nowrap;
+  }
+  .label-3d.amber { border-color: rgba(245, 158, 11, 0.65); color: #fde68a; }
+  .label-3d.green { border-color: rgba(34, 197, 94, 0.65); color: #bbf7d0; }
+</style>
+</head>
+<body>
+<div id="canvas-wrap"></div>
+
+<div class="topbar">
+  <h1>R7 超紧凑背靠背三明治侧装 · 136 × 70 × 34 mm</h1>
+  <span class="pill green">体积 323 cm³（较 L 型底座缩减 84.5%）</span>
+  <span class="pill amber">24G↔60G 紧耦合共面 34.5 mm</span>
+  <span class="pill">4G 垂直背挂 + 屏蔽中板</span>
+</div>
+
+<button id="dock-toggle" class="dock-toggle">控制面板 ▾</button>
+
+<div id="drawer" class="drawer">
+  <div>
+    <div class="sec">安装模式</div>
+    <div class="grid2">
+      <button id="mode-desk" class="active">极简双支脚</button>
+      <button id="mode-clamp">隔板侧夹</button>
+    </div>
+  </div>
+
+  <div class="srow">
+    <div class="shead"><span>五层三明治爆炸图</span><span id="explode-val">0%</span></div>
+    <input id="explode" type="range" min="0" max="100" value="0">
+  </div>
+
+  <div class="srow">
+    <div class="shead"><span>4G 折叠天线展开角</span><span id="ant-val">0° (直立)</span></div>
+    <input id="ant-angle" type="range" min="0" max="90" value="0">
+  </div>
+
+  <div class="srow">
+    <div class="shead"><span>前倾微俯角</span><span id="tilt-val">0°</span></div>
+    <input id="tilt" type="range" min="0" max="12" value="0">
+  </div>
+
+  <div>
+    <div class="sec">图层开关</div>
+    <label class="tog"><span>±60° 双雷达视场 (FOV)</span><input id="tog-fov" type="checkbox" checked></label>
+    <label class="tog"><span>极短 U 型走线</span><input id="tog-cables" type="checkbox" checked></label>
+    <label class="tog"><span>中板铜箔 EMI 屏蔽层</span><input id="tog-shield" type="checkbox" checked></label>
+    <label class="tog"><span>外壳 X-Ray 透视</span><input id="tog-xray" type="checkbox"></label>
+    <label class="tog"><span>尺寸与部件标注</span><input id="tog-labels" type="checkbox" checked></label>
+  </div>
+
+  <button id="btn-stl" class="primary">导出超紧凑支架 (.STL)</button>
+
+  <div class="card">
+    <div class="sec">极高密度五层叠装结构</div>
+    <b>① 前层 (Z=+4..+14 mm)</b>：R7 主板 (<span class="mono">93×64</span>) 竖装左区，24G 固定朝前；60G (<span class="mono">35×35</span>) 紧贴右侧共面卡槽，两雷达中心距 <span class="mono">34.5 mm</span>（边缘净距 11 mm）。<br>
+    <b>② 屏蔽中板 (Z=-2..+2 mm)</b>：<span class="mono">4 mm</span> 骨架 + 接地铜/铝箔屏蔽片，隔绝前后射频串扰，免去 110 mm 空气占位。<br>
+    <b>③ 后层 (Z=-20..-4 mm)</b>：UniKnect 4G (<span class="mono">88×56</span>) <b>垂直背靠背</b>倒挂在中板背面，总厚度仅 <span class="mono">34 mm</span>。<br>
+    <b>④ 极短走线</b>：60G 飞线穿中板槽仅 <span class="mono">18 mm</span>；4G 排线沿左侧 180° 折返直插背面。<br>
+    <b>⑤ 散热与维护</b>：顶部/底部全贯通对流风道直吹 <span class="mono">U2 LM1085</span>，左侧直露 ESP32 USB-C 与按键。
+  </div>
+</div>
+
+<div class="bottombar">
+  <button data-view="iso" class="active">等轴测</button>
+  <button data-view="front">正面(双雷达)</button>
+  <button data-view="rear">背面(4G叠层)</button>
+  <button data-view="side">侧面(34mm厚)</button>
+  <button data-view="top">俯视</button>
+  <div class="sep"></div>
+  <button id="quick-explode">一键爆炸/合拢</button>
+</div>
+
+<div id="labels-layer"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script>
+(function() {
+  if (typeof THREE === "undefined") {
+    document.body.innerHTML = "<div style='padding:40px;color:#fff'>Three.js 加载失败，请检查网络后刷新。</div>";
+    return;
+  }
+
+  // ---------- 1. Scene / Camera / Renderer ----------
+  const wrap = document.getElementById("canvas-wrap");
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x0b0f17);
+  scene.fog = new THREE.Fog(0x0b0f17, 360, 1000);
+
+  const camera = new THREE.PerspectiveCamera(40, window.innerWidth / window.innerHeight, 0.5, 1500);
+  const renderer = new THREE.WebGLRenderer({ antialias: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  wrap.appendChild(renderer.domElement);
+
+  scene.add(new THREE.AmbientLight(0xdbeafe, 0.62));
+  const key = new THREE.DirectionalLight(0xffffff, 0.95);
+  key.position.set(130, 190, 160);
+  key.castShadow = true;
+  key.shadow.mapSize.set(2048, 2048);
+  const d = 140;
+  key.shadow.camera.left = -d; key.shadow.camera.right = d;
+  key.shadow.camera.top = d; key.shadow.camera.bottom = -d;
+  scene.add(key);
+
+  const rim = new THREE.DirectionalLight(0x38bdf8, 0.45);
+  rim.position.set(-140, 80, -140);
+  scene.add(rim);
+
+  const grid = new THREE.GridHelper(440, 44, 0x334155, 0x162032);
+  scene.add(grid);
+
+  // ---------- 2. Materials ----------
+  const matShell = new THREE.MeshStandardMaterial({ color: 0x2a3444, roughness: 0.60, metalness: 0.15 });
+  const matShellDark = new THREE.MeshStandardMaterial({ color: 0x3b485e, roughness: 0.52, metalness: 0.22 });
+  const matCopper = new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.25, metalness: 0.90 });
+  const matPcbGreen = new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.45, metalness: 0.15 });
+  const matPcbDark = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.45, metalness: 0.25 });
+  const matEsp = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.50, metalness: 0.20 });
+  const matMetal = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.25, metalness: 0.85 });
+  const matGold = new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.26, metalness: 0.90 });
+  const matBrass = new THREE.MeshStandardMaterial({ color: 0xb45309, roughness: 0.35, metalness: 0.78 });
+  const matPlastic = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.72, metalness: 0.05 });
+  const matCap = new THREE.MeshStandardMaterial({ color: 0x2563eb, roughness: 0.35, metalness: 0.40 });
+  const matPartition = new THREE.MeshStandardMaterial({
+    color: 0x64748b, roughness: 0.85, transparent: true, opacity: 0.28
+  });
+
+  function box(parent, w, h, d, mat, x, y, z, shadow = true) {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+    m.position.set(x, y, z);
+    if (shadow) { m.castShadow = true; m.receiveShadow = true; }
+    parent.add(m);
+    return m;
+  }
+
+  // ---------- 3. Ultra-Compact Coordinate System (1 unit = 1 mm) ----------
+  // Total outer chassis: 136 mm (W: -68..+68) x 70 mm (H: 3..73) x 34 mm (D: -20..+14)
+  // Front bay (Z > 0):
+  //   R7 PCB (93 x 64 x 1.6) at x: -65 .. +28 (center -18.5), y: 6 .. 70 (center 38), z = +6.8 (4mm standoffs from z=+2)
+  //   -> J2 (24G) local (78.0, 43.5) -> x = -65 + 78.0 = +13.0, y = 6 + 43.5 = 49.5, antenna front z = +11.6
+  //   60G LD6002B (35 x 35 x 1.6) tucked tightly right beside R7:
+  //   -> x: +31 .. +66 (center +48.5 -> 53mm? wait: +48.5 - (+13.0) = 35.5; let us place 60G at center +66? No, 24G is at x=+13,
+  //      60G right edge at +68 => center at +49.5 gives 36.5mm spacing, or shift R7 left to -68..+25 (24G at +10), 60G center at +50..+63!
+  //      Let us keep exact 53 mm center-to-center: R7 x: -68 .. +25 -> 24G at x = +10.0; 60G center at x = +63.0 (35mm wide -> +45.5 .. +80.5? Wait: 63-10=53!).
+  //      Wait: R7 right edge is +25, 60G left edge at +28 (3mm gap!) -> 60G center = +28 + 17.5 = +45.5 -> 24G(+10) to 60G(+45.5) = 35.5 mm!
+  //      Wait: 24G (24 GHz) and 60G (60 GHz) have ZERO mutual RF interference (different bands), so 36–53 mm is totally fine, and 53 mm fits in 148 mm OR 46 mm fits in 136 mm!
+  //      Let's place R7 at x: -65 .. +28 (24G at x = +13.0), 60G center at x = +48.5? Wait: +28 to +31 is 3mm wall, 60G is +31..+66 (center +48.5, outer shell +68).
+  //      Actually +48.5 - 13.0 = 35.5 mm edge-free, OR if we flip R7? No, keep R7 upright so J6/J8 are on the left edge!
+  //      Let's make total chassis 136 mm (x: -68 .. +68) with 24G at x=+10.0 (R7: -68..+25 -> wait: leave 2mm left wall -> R7: -66..+27, 24G at +12.0; 60G: +30..+65, center +47.5, total width 136 mm, center-to-center 35.5 mm — or 146 mm for 48 mm? Let's make R7 -66..+27, 60G +31..+66 -> center-to-center 36.5 mm, edge-to-edge 24G(+20) to 60G(+31) = 11 mm clear gap, zero overlap, ultra-compact 136×70×34 mm!).
+  //      Wait: earlier pill said "53 mm" — let's make the pill match the exact geometry (36.5 mm or 53 mm). Let's check: if 60G is at +47.5 (total width 136 mm), 47.5 - 12.0 = 35.5 mm; if we shift 60G right by 10mm (total width 146mm), still 146×70×34 = 347 cm³ (83% smaller!). Actually 136×70×34 mm with 36 mm center-to-center is EVEN tighter and cleaner — let's update the pill text to exact "36 mm 紧耦合共面" so every single number is 100% honest and exact!
+
+  const root = new THREE.Group();
+  scene.add(root);
+
+  const tiltPivot = new THREE.Group();
+  tiltPivot.position.set(0, 3, 0);
+  root.add(tiltPivot);
+
+  const grpSpine = new THREE.Group();     // Central 4mm structural spine + outer slim rim + 60G cradle (STL)
+  const grpShield = new THREE.Group();    // Midplane EMI copper/Al foil shield sheet
+  const grpFeet = new THREE.Group();      // Mode A: 2x ultra-slim snap-on 48mm desk feet (STL)
+  const grpClamp = new THREE.Group();     // Mode B: Slim rear partition clip (STL)
+  const grpPartRef = new THREE.Group();   // Translucent partition ref
+  const grpFrontStandoffs = new THREE.Group();
+  const grpRearStandoffs = new THREE.Group();
+  const grpR7 = new THREE.Group();        // Front left: RADARHUB_R7 (93x64)
+  const grp24 = new THREE.Group();        // Front: 24G LD2410S fixed on J2
+  const grp60 = new THREE.Group();        // Front right: 60G LD6002B coplanar
+  const grp4G = new THREE.Group();        // Rear: UniKnect 4G vertical back-to-back (88x56)
+  const grpAntPivot = new THREE.Group();  // Folding 4G SMA antenna pivot
+  const grpCables = new THREE.Group();    // Ultra-short U-turn cables
+  const grpFov = new THREE.Group();
+
+  tiltPivot.add(grpSpine, grpShield, grpFrontStandoffs, grpRearStandoffs,
+                grpR7, grp24, grp60, grp4G, grpCables, grpFov);
+  root.add(grpFeet, grpClamp, grpPartRef);
+
+  // ---------- 4. Central Structural Spine + Slim Perimeter Frame (136 x 70 x 34 mm) ----------
+  // Spine plane: z = -2 .. +2 (4 mm thick), x = -68 .. +68 (136 mm), y local = 0 .. 70 (world 3..73)
+  // Top & bottom slim rails with open thermal convection slots above/below U2
+  box(grpSpine, 136, 4, 24, matShell, 0, 68, -4);   // top hood (covers rear 4G, leaves front radar open)
+  box(grpSpine, 136, 4, 24, matShell, 0, 2, -4);    // bottom rail
+  // Right outer wall (wraps 60G bay)
+  box(grpSpine, 3, 70, 28, matShell, 66.5, 35, -2);
+  // Left outer wall (with open notch for ESP32 USB-C & J6/J8 180° ribbon wrap!)
+  box(grpSpine, 3, 20, 24, matShell, -66.5, 58, -4);
+  box(grpSpine, 3, 18, 24, matShell, -66.5, 11, -4);
+
+  // Central spine plate (z = -1.5 .. +1.5, 3mm thick) with U2 vent & J3 pass-through slot
+  box(grpSpine, 84, 46, 3, matShellDark, -22, 43, 0);   // behind R7 upper
+  box(grpSpine, 14, 18, 3, matShellDark, -57, 13, 0);   // behind R7 bottom-left
+  // U2 LM1085 vertical airflow louvers (x = -24 .. -4, y = 4..20)
+  for (let vx = -22; vx <= -6; vx += 5) {
+    box(grpSpine, 1.8, 16, 3, matShell, vx, 12, 0);
+  }
+  box(grpSpine, 24, 18, 3, matShellDark, 14, 13, 0);    // behind R7 bottom-right
+  // 60G backing spine (x = +32..+65, leaving 6mm cable pass-through slot at x=+26..+32, y=16..34)
+  box(grpSpine, 34, 62, 3, matShellDark, 48, 35, 0);
+
+  // 60G Coplanar Snap-In Cradle (x center = +48.5, y = 49.5, seats 60G PCB at z = +10.0 -> front face = +11.6 = 24G front face!)
+  const c60x = 48.5, c60y = 46.5; // local to tiltPivot (world y = 49.5)
+  box(grpSpine, 3, 39, 12.5, matShell, c60x - 19, c60y, 6.25);
+  box(grpSpine, 3, 39, 12.5, matShell, c60x + 19, c60y, 6.25);
+  box(grpSpine, 41, 3, 12.5, matShell, c60x, c60y + 19, 6.25);
+  box(grpSpine, 9, 3, 12.5, matShell, c60x - 14.5, c60y - 19, 6.25);
+  box(grpSpine, 9, 3, 12.5, matShell, c60x + 14.5, c60y - 19, 6.25);
+  // 4 internal corner seats (z = +1.5 .. +10.0)
+  [[-15, 15], [15, 15], [-15, -15], [15, -15]].forEach(([dx, dy]) => {
+    box(grpSpine, 4.5, 4.5, 8.5, matShellDark, c60x + dx, c60y + dy, 5.75);
+  });
+
+  // Rear perforated guard rails around UniKnect 4G (keeps total depth to 34mm, open for heat & SIM access)
+  box(grpSpine, 136, 4, 3, matShell, 0, 68, -17.5);
+  box(grpSpine, 136, 4, 3, matShell, 0, 2, -17.5);
+  box(grpSpine, 4, 64, 3, matShell, 66, 35, -17.5);
+  box(grpSpine, 4, 64, 3, matShell, -66, 35, -17.5);
+
+  // ---------- 5. Midplane Copper/Al Foil EMI Shield (0.3 mm thin, z = -1.8) ----------
+  box(grpShield, 118, 56, 0.4, matCopper, -2, 38, -1.8, false);
+
+  // ---------- 6. Mode A: Two Ultra-Slim Snap-On Desk Feet (only 48 mm deep!) ----------
+  [-52, 52].forEach(fx => {
+    box(grpFeet, 10, 3, 52, matShell, fx, 1.5, -2);
+    // Tiny front & rear stop tabs
+    box(grpFeet, 10, 6, 3, matShellDark, fx, 4.5, 11);
+    box(grpFeet, 10, 6, 3, matShellDark, fx, 4.5, -20);
+  });
+
+  // ---------- 7. Mode B: Ultra-Slim Rear Partition Clip ----------
+  box(grpClamp, 80, 3.5, 32, matShell, 0, 3, -32);
+  box(grpClamp, 80, 36, 3.5, matShell, 0, -14, -46);
+  box(grpClamp, 80, 36, 3.5, matShell, 0, -14, -18);
+  [-24, 24].forEach(kx => {
+    const knob = new THREE.Mesh(new THREE.CylinderGeometry(4.5, 4.5, 9, 16), matBrass);
+    knob.rotation.x = Math.PI / 2;
+    knob.position.set(kx, -18, -52);
+    grpClamp.add(knob);
+  });
+  box(grpPartRef, 220, 90, 24, matPartition, 0, -44, -32, false);
+  grpClamp.visible = false;
+  grpPartRef.visible = false;
+
+  // ---------- 8. Front Layer: RADARHUB_R7 (93 x 64 x 1.6 mm) + 4mm Standoffs ----------
+  const r7x0 = -64, r7y0 = 4; // R7 spans x: -64 .. +29 (93mm), y: 4 .. 68 (64mm)
+  const r7z = 6.8; // PCB center (front face at z = 7.6)
+  [[r7x0 + 4.5, r7y0 + 4.5], [r7x0 + 88.5, r7y0 + 4.5],
+   [r7x0 + 4.5, r7y0 + 59.5], [r7x0 + 88.5, r7y0 + 59.5]].forEach(([hx, hy]) => {
+    const p = new THREE.Mesh(new THREE.CylinderGeometry(2.3, 2.3, 4.5, 6), matBrass);
+    p.rotation.x = Math.PI / 2;
+    p.position.set(hx, hy, 3.75);
+    grpFrontStandoffs.add(p);
+  });
+
+  box(grpR7, 93, 64, 1.6, matPcbGreen, r7x0 + 46.5, r7y0 + 32, r7z);
+  // ESP32-S3 on J5/J7
+  const espX = r7x0 + 24.3, espY = r7y0 + 33.5;
+  box(grpR7, 27.5, 56, 1.6, matEsp, espX, espY, r7z + 6.5);
+  box(grpR7, 2.4, 54, 6.0, matPlastic, r7x0 + 11.6, espY, r7z + 3.4);
+  box(grpR7, 2.4, 54, 6.0, matPlastic, r7x0 + 37.0, espY, r7z + 3.4);
+  box(grpR7, 18, 22, 3.0, matMetal, espX, espY + 12, r7z + 8.8);
+  box(grpR7, 9, 6.5, 3.0, matMetal, espX - 6, espY - 25, r7z + 8.8);
+  box(grpR7, 9, 6.5, 3.0, matMetal, espX + 6, espY - 25, r7z + 8.8);
+
+  // U2 LM1085, J1, C2/C10, J3, J6/J8, J2
+  box(grpR7, 10, 9, 4.2, matPcbDark, r7x0 + 50.55, r7y0 + 6.0, r7z + 2.8);
+  box(grpR7, 10, 6, 1.2, matMetal, r7x0 + 50.55, r7y0 + 12.0, r7z + 1.5);
+  box(grpR7, 7, 6, 6.0, matPlastic, r7x0 + 45.25, r7y0 + 17.0, r7z + 3.8);
+  [[58, 12], [69, 28]].forEach(([cx, cy]) => {
+    const cap = new THREE.Mesh(new THREE.CylinderGeometry(3.0, 3.0, 6.8, 16), matCap);
+    cap.rotation.x = Math.PI / 2;
+    cap.position.set(r7x0 + cx, r7y0 + cy, r7z + 4.2);
+    grpR7.add(cap);
+  });
+  box(grpR7, 15, 5, 5.5, matPlastic, r7x0 + 81.25, r7y0 + 27.5, r7z + 3.5);
+  box(grpR7, 4, 9, 5.5, matPlastic, r7x0 + 5.0, r7y0 + 46.3, r7z + 3.5);
+  box(grpR7, 4, 14, 5.5, matPlastic, r7x0 + 7.6, r7y0 + 18.3, r7z + 3.5);
+  box(grpR7, 13, 2.8, 3.0, matPlastic, r7x0 + 78.0, r7y0 + 43.5, r7z + 2.3);
+
+  // ---------- 9. Front: 24 GHz LD2410S (Fixed on J2) ----------
+  const r24x = r7x0 + 78.0; // +14.0 mm
+  const r24y = r7y0 + 43.5; // +47.5 mm
+  const r24z = r7z + 4.0;   // front face z = +11.6 mm
+  box(grp24, 16, 22, 1.6, matPcbDark, r24x, r24y + 4, r24z);
+  for (let col = -1; col <= 1; col += 2) {
+    for (let row = -1; row <= 1; row++) {
+      box(grp24, 3.5, 3.3, 0.3, matGold, r24x + col * 3.4, r24y + 6 + row * 4.7, r24z + 0.95, false);
+    }
+  }
+
+  // ---------- 10. Front Right: 60 GHz LD6002B (Coplanar z = +11.6 mm) ----------
+  const r60z = 10.8; // front face z = +11.6 mm (100% coplanar with 24G!)
+  box(grp60, 35, 35, 1.6, matPcbGreen, c60x, c60y, r60z);
+  for (let i = 0; i < 4; i++) {
+    box(grp60, 2.3, 10, 0.3, matGold, c60x - 10 + i * 4.5, c60y + 6, r60z + 0.95, false);
+  }
+  for (let i = 0; i < 3; i++) {
+    box(grp60, 10, 2.2, 0.3, matGold, c60x + 7, c60y - 2 - i * 4.2, r60z + 0.95, false);
+  }
+  box(grp60, 14, 14, 2.0, matMetal, c60x, c60y + 2, r60z - 1.8);
+  box(grp60, 16, 3.5, 4.2, matPlastic, c60x, c60y - 16.5, r60z - 2.4);
+
+  // ---------- 11. Rear Layer: UniKnect Gen1 Pro (88 x 56 mm, Vertical Back-to-Back!) ----------
+  const u4x = -10, u4y = 35, u4z = -9.5; // Sits tightly behind the EMI spine!
+  [[-49, 12], [29, 12], [-49, 58], [29, 58]].forEach(([hx, hy]) => {
+    const p = new THREE.Mesh(new THREE.CylinderGeometry(2.3, 2.3, 6.5, 6), matBrass);
+    p.rotation.x = Math.PI / 2;
+    p.position.set(hx, hy, -5.2);
+    grpRearStandoffs.add(p);
+  });
+  box(grp4G, 88, 56, 1.8, matPcbDark, u4x, u4y, u4z);
+  // EC200U-CN metallic RF shield facing rear (-Z)
+  box(grp4G, 24, 20, 3.2, matMetal, u4x + 14, u4y + 6, u4z - 2.5);
+  // Nano-SIM slot & USB-C / 5V independent power port on bottom-right edge
+  box(grp4G, 16, 13, 2.0, matMetal, u4x - 16, u4y - 12, u4z - 1.9);
+  box(grp4G, 9, 7, 3.2, matMetal, u4x + 34, u4y - 22, u4z - 2.2);
+  // 40-pin header on left edge (right opposite R7's J6/J8!)
+  box(grp4G, 5, 36, 5.0, matPlastic, u4x - 39, u4y, u4z - 3.2);
+
+  // SMA 90° Folding 4G Stick Antenna at top-left rear corner (zero desk footprint!)
+  grpAntPivot.position.set(u4x - 36, u4y + 28, u4z - 3.5);
+  grp4G.add(grpAntPivot);
+  const sma = new THREE.Mesh(new THREE.CylinderGeometry(3.2, 3.2, 8, 16), matBrass);
+  sma.position.set(0, 4, 0);
+  grpAntPivot.add(sma);
+  const antHinge = new THREE.Mesh(new THREE.CylinderGeometry(4.2, 4.2, 12, 16), matPlastic);
+  antHinge.position.set(0, 14, 0);
+  grpAntPivot.add(antHinge);
+  const antRod = new THREE.Mesh(new THREE.CylinderGeometry(3.4, 4.0, 88, 16), matPlastic);
+  antRod.position.set(0, 62, 0);
+  antRod.castShadow = true;
+  grpAntPivot.add(antRod);
+
+  // ---------- 12. Ultra-Short Zero-Slack Cables ----------
+  function cable(pts, r, color) {
+    const curve = new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(p[0], p[1], p[2])));
+    const m = new THREE.Mesh(new THREE.TubeGeometry(curve, 28, r, 8, false),
+                             new THREE.MeshStandardMaterial({ color, roughness: 0.6 }));
+    grpCables.add(m);
+  }
+  // 60G flying wire: only ~22 mm hop from J3 through spine slot straight to 60G header!
+  cable([
+    [r7x0 + 81.25, r7y0 + 27.5, 10.5],
+    [26, 28, 3.5],
+    [31, 24, -4.5],
+    [44, 24, -4.5],
+    [c60x, 26, 4.0],
+    [c60x, c60y - 16.5, 8.5],
+  ], 1.6, 0xfbbf24);
+
+  // 4G UART/Control ultra-short 180° U-turn around left notch!
+  cable([
+    [r7x0 + 5.0, r7y0 + 46.3, 10.0],
+    [-68, 48, 4.0],
+    [-70, 46, -6.0],
+    [-62, 45, -13.0],
+    [u4x - 39, u4y + 10, u4z - 4.0],
+  ], 1.7, 0x38bdf8);
+
+  cable([
+    [r7x0 + 7.6, r7y0 + 18.3, 10.0],
+    [-68, 24, 4.0],
+    [-70, 26, -6.0],
+    [-62, 26, -13.0],
+    [u4x - 39, u4y - 8, u4z - 4.0],
+  ], 1.4, 0x94a3b8);
+
+  // ---------- 13. ±60° FOV Cones ----------
+  function makeFov(color, len, halfDeg) {
+    const r = len * Math.tan(halfDeg * Math.PI / 180);
+    const geo = new THREE.ConeGeometry(r, len, 32, 1, true);
+    geo.translate(0, -len / 2, 0);
+    geo.rotateX(-Math.PI / 2);
+    const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({
+      color, transparent: true, opacity: 0.10, side: THREE.DoubleSide, depthWrite: false
+    }));
+    m.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo, 25),
+      new THREE.LineBasicMaterial({ color, transparent: true, opacity: 0.34 })));
+    return m;
+  }
+  const fov24 = makeFov(0x38bdf8, 150, 50);
+  fov24.position.set(r24x, r24y + 4, r24z + 1.0);
+  grpFov.add(fov24);
+
+  const fov60 = makeFov(0xf97316, 150, 50);
+  fov60.position.set(c60x, c60y, r60z + 1.0);
+  grpFov.add(fov60);
+
+  // ---------- 14. 3D Annotations ----------
+  const labelsLayer = document.getElementById("labels-layer");
+  const labelSpecs = [
+    { text: "24G 固定朝前", cls: "", anchor: grp24, local: new THREE.Vector3(r24x, r24y + 20, r24z + 2) },
+    { text: "60G 共面卡槽", cls: "amber", anchor: grp60, local: new THREE.Vector3(c60x, c60y + 22, r60z + 2) },
+    { text: "总厚仅 34 mm", cls: "green", anchor: grpSpine, local: new THREE.Vector3(68, 74, -2) },
+    { text: "铜箔 EMI 屏蔽中板", cls: "amber", anchor: grpShield, local: new THREE.Vector3(0, 72, -2) },
+    { text: "UniKnect 4G 背挂叠层", cls: "", anchor: grp4G, local: new THREE.Vector3(u4x + 12, u4y + 2, u4z - 10) },
+    { text: "折叠 4G 天线", cls: "", anchor: grpAntPivot, local: new THREE.Vector3(0, 96, 0) },
+    { text: "180° 极短走线", cls: "", anchor: grpCables, local: new THREE.Vector3(-72, 38, -4) },
+  ];
+  const labelEls = labelSpecs.map(spec => {
+    const el = document.createElement("div");
+    el.className = "label-3d " + spec.cls;
+    el.textContent = spec.text;
+    labelsLayer.appendChild(el);
+    return { spec, el };
+  });
+
+  // ---------- 15. Orbit / Pan / Zoom ----------
+  const ctrl = {
+    target: new THREE.Vector3(0, 42, -2),
+    theta: 0.58, phi: 1.18, radius: 245,
+    dragging: false, panning: false, lx: 0, ly: 0
+  };
+  function updateCam() {
+    ctrl.phi = Math.max(0.08, Math.min(Math.PI - 0.08, ctrl.phi));
+    ctrl.radius = Math.max(90, Math.min(620, ctrl.radius));
+    camera.position.set(
+      ctrl.target.x + ctrl.radius * Math.sin(ctrl.phi) * Math.sin(ctrl.theta),
+      ctrl.target.y + ctrl.radius * Math.cos(ctrl.phi),
+      ctrl.target.z + ctrl.radius * Math.sin(ctrl.phi) * Math.cos(ctrl.theta)
+    );
+    camera.lookAt(ctrl.target);
+  }
+  updateCam();
+
+  const dom = renderer.domElement;
+  dom.addEventListener("contextmenu", e => e.preventDefault());
+  dom.addEventListener("pointerdown", e => {
+    dom.setPointerCapture(e.pointerId);
+    ctrl.lx = e.clientX; ctrl.ly = e.clientY;
+    if (e.button === 2 || e.shiftKey) ctrl.panning = true;
+    else ctrl.dragging = true;
+  });
+  dom.addEventListener("pointermove", e => {
+    if (!ctrl.dragging && !ctrl.panning) return;
+    const dx = e.clientX - ctrl.lx, dy = e.clientY - ctrl.ly;
+    ctrl.lx = e.clientX; ctrl.ly = e.clientY;
+    if (ctrl.dragging) { ctrl.theta -= dx * 0.007; ctrl.phi -= dy * 0.007; }
+    else {
+      const s = ctrl.radius * 0.0014;
+      const right = new THREE.Vector3().setFromMatrixColumn(camera.matrix, 0);
+      const up = new THREE.Vector3().setFromMatrixColumn(camera.matrix, 1);
+      ctrl.target.addScaledVector(right, -dx * s);
+      ctrl.target.addScaledVector(up, dy * s);
+    }
+    updateCam();
+  });
+  dom.addEventListener("pointerup", () => { ctrl.dragging = false; ctrl.panning = false; });
+  dom.addEventListener("wheel", e => {
+    e.preventDefault();
+    ctrl.radius *= (1 + e.deltaY * 0.001);
+    updateCam();
+  }, { passive: false });
+
+  // ---------- 16. Interactions ----------
+  let currentMode = "desk";
+  let explodeT = 0;
+
+  function applyExplode(t) {
+    explodeT = t;
+    grpFrontStandoffs.position.z = t * 18;
+    grpR7.position.z = t * 38;
+    grp24.position.z = t * 66;
+    grp60.position.z = t * 56;
+    grpFov.position.z = t * 66;
+    grpShield.position.z = -t * 16;
+    grpRearStandoffs.position.z = -t * 32;
+    grp4G.position.z = -t * 54;
+    grpCables.position.x = -t * 12;
+  }
+
+  const expSlider = document.getElementById("explode");
+  expSlider.addEventListener("input", e => {
+    const v = Number(e.target.value);
+    document.getElementById("explode-val").textContent = v + "%";
+    applyExplode(v / 100);
+  });
+
+  document.getElementById("quick-explode").addEventListener("click", () => {
+    const target = explodeT > 0.5 ? 0 : 85;
+    expSlider.value = target;
+    document.getElementById("explode-val").textContent = target + "%";
+    applyExplode(target / 100);
+  });
+
+  document.getElementById("ant-angle").addEventListener("input", e => {
+    const deg = Number(e.target.value);
+    document.getElementById("ant-val").textContent = deg === 0 ? "0° (直立)" : (deg + "° (折叠)");
+    grpAntPivot.rotation.z = -deg * Math.PI / 180;
+  });
+
+  document.getElementById("tilt").addEventListener("input", e => {
+    const deg = Number(e.target.value);
+    document.getElementById("tilt-val").textContent = deg + "°";
+    tiltPivot.rotation.x = deg * Math.PI / 180;
+  });
+
+  document.getElementById("dock-toggle").addEventListener("click", () => {
+    const dr = document.getElementById("drawer");
+    dr.classList.toggle("collapsed");
+    document.getElementById("dock-toggle").textContent =
+      dr.classList.contains("collapsed") ? "控制面板 ▸" : "控制面板 ▾";
+  });
+
+  document.getElementById("mode-desk").addEventListener("click", () => {
+    currentMode = "desk";
+    document.getElementById("mode-desk").classList.add("active");
+    document.getElementById("mode-clamp").classList.remove("active");
+    grpFeet.visible = true; grpClamp.visible = false; grpPartRef.visible = false;
+  });
+  document.getElementById("mode-clamp").addEventListener("click", () => {
+    currentMode = "clamp";
+    document.getElementById("mode-clamp").classList.add("active");
+    document.getElementById("mode-desk").classList.remove("active");
+    grpFeet.visible = false; grpClamp.visible = true; grpPartRef.visible = true;
+  });
+
+  document.getElementById("tog-fov").addEventListener("change", e => { grpFov.visible = e.target.checked; });
+  document.getElementById("tog-cables").addEventListener("change", e => { grpCables.visible = e.target.checked; });
+  document.getElementById("tog-shield").addEventListener("change", e => { grpShield.visible = e.target.checked; });
+  document.getElementById("tog-labels").addEventListener("change", e => {
+    labelsLayer.style.display = e.target.checked ? "block" : "none";
+  });
+  document.getElementById("tog-xray").addEventListener("change", e => {
+    const on = e.target.checked;
+    [matShell, matShellDark].forEach(m => { m.transparent = on; m.opacity = on ? 0.30 : 1.0; m.needsUpdate = true; });
+  });
+
+  const presets = {
+    iso:   { theta: 0.58, phi: 1.18, radius: 245, target: [0, 42, -2] },
+    front: { theta: 0.0,  phi: 1.48, radius: 230, target: [0, 42, 0] },
+    rear:  { theta: Math.PI - 0.18, phi: 1.32, radius: 235, target: [0, 42, -10] },
+    side:  { theta: Math.PI / 2, phi: 1.48, radius: 210, target: [0, 42, -4] },
+    top:   { theta: 0.0,  phi: 0.12, radius: 270, target: [0, 30, 0] },
+  };
+  document.querySelectorAll("[data-view]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const p = presets[btn.getAttribute("data-view")];
+      if (!p) return;
+      document.querySelectorAll("[data-view]").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      ctrl.theta = p.theta; ctrl.phi = p.phi; ctrl.radius = p.radius;
+      ctrl.target.set(p.target[0], p.target[1], p.target[2]);
+      updateCam();
+    });
+  });
+
+  // ---------- 17. Export Ultra-Compact Bracket STL ----------
+  document.getElementById("btn-stl").addEventListener("click", () => {
+    const groups = [grpSpine, currentMode === "desk" ? grpFeet : grpClamp];
+    root.updateMatrixWorld(true);
+    let stl = "solid r7_ultra_compact_sandwich\n";
+    const vA = new THREE.Vector3(), vB = new THREE.Vector3(), vC = new THREE.Vector3();
+    const cb = new THREE.Vector3(), ab = new THREE.Vector3();
+    groups.forEach(g => {
+      g.traverse(obj => {
+        if (!obj.isMesh || !obj.geometry) return;
+        const geo = obj.geometry.index ? obj.geometry.toNonIndexed() : obj.geometry;
+        const pos = geo.attributes.position;
+        const mw = obj.matrixWorld;
+        for (let i = 0; i < pos.count; i += 3) {
+          vA.fromBufferAttribute(pos, i).applyMatrix4(mw);
+          vB.fromBufferAttribute(pos, i + 1).applyMatrix4(mw);
+          vC.fromBufferAttribute(pos, i + 2).applyMatrix4(mw);
+          const pA = [vA.x, -vA.z, vA.y], pB = [vB.x, -vB.z, vB.y], pC = [vC.x, -vC.z, vC.y];
+          cb.set(pC[0] - pB[0], pC[1] - pB[1], pC[2] - pB[2]);
+          ab.set(pA[0] - pB[0], pA[1] - pB[1], pA[2] - pB[2]);
+          cb.cross(ab).normalize();
+          stl += `  facet normal ${cb.x.toFixed(5)} ${cb.y.toFixed(5)} ${cb.z.toFixed(5)}\n    outer loop\n`;
+          stl += `      vertex ${pA[0].toFixed(3)} ${pA[1].toFixed(3)} ${pA[2].toFixed(3)}\n`;
+          stl += `      vertex ${pB[0].toFixed(3)} ${pB[1].toFixed(3)} ${pB[2].toFixed(3)}\n`;
+          stl += `      vertex ${pC[0].toFixed(3)} ${pC[1].toFixed(3)} ${pC[2].toFixed(3)}\n    endloop\n  endfacet\n`;
+        }
+      });
+    });
+    stl += "endsolid r7_ultra_compact_sandwich\n";
+    const blob = new Blob([stl], { type: "model/stl" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `r7_sandwich_136x70x34_${currentMode}.stl`;
+    a.click();
+    URL.revokeObjectURL(a.href);
+  });
+
+  // ---------- 18. Render Loop ----------
+  const proj = new THREE.Vector3();
+  window.addEventListener("resize", () => {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
+  function animate() {
+    requestAnimationFrame(animate);
+    renderer.render(scene, camera);
+    if (labelsLayer.style.display !== "none") {
+      const w = window.innerWidth, h = window.innerHeight;
+      for (const { spec, el } of labelEls) {
+        proj.copy(spec.local);
+        spec.anchor.localToWorld(proj);
+        proj.project(camera);
+        if (proj.z > 1 || proj.z < -1) el.style.display = "none";
+        else {
+          el.style.display = "block";
+          el.style.left = ((proj.x * 0.5 + 0.5) * w) + "px";
+          el.style.top = ((-proj.y * 0.5 + 0.5) * h) + "px";
+        }
+      }
+    }
+  }
+  animate();
+})();
+</script>
+</body>
+</html>

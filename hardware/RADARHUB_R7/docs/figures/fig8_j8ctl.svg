@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="175.0mm" height="199.81mm" viewBox="0 0 479.04 546.96" style="background:#fff">
+<g stroke="#000" stroke-width="1.32" stroke-linecap="round" stroke-linejoin="round" fill="none">
+<line x1="59.04" y1="374.16" x2="167.04" y2="374.16"/>
+<line x1="59.04" y1="230.16" x2="167.04" y2="230.16"/>
+<line x1="59.04" y1="302.16" x2="167.04" y2="302.16"/>
+<line x1="59.04" y1="158.16" x2="167.04" y2="158.16"/>
+<line x1="383.04" y1="266.16" x2="431.04" y2="266.16"/>
+<polyline points="59.04,158.16 48.96,158.16"/>
+<polygon points="48.96,164.88 42.24,164.88 36.48,158.16 42.24,151.44 48.96,151.44"/>
+<polyline points="59.04,230.16 48.96,230.16"/>
+<polygon points="48.96,236.88 42.24,236.88 36.48,230.16 42.24,223.44 48.96,223.44"/>
+<polyline points="59.04,302.16 48.96,302.16"/>
+<polygon points="48.96,308.88 42.24,308.88 36.48,302.16 42.24,295.44 48.96,295.44"/>
+<polyline points="59.04,374.16 48.96,374.16"/>
+<polygon points="48.96,380.88 42.24,380.88 36.48,374.16 42.24,367.44 48.96,367.44"/>
+<rect x="179.04" y="86.16" width="192.0" height="360.0"/>
+<polyline points="179.04,158.16 167.04,158.16"/>
+<polyline points="179.04,230.16 167.04,230.16"/>
+<polyline points="179.04,302.16 167.04,302.16"/>
+<polyline points="179.04,374.16 167.04,374.16"/>
+<polyline points="371.04,266.16 383.04,266.16"/>
+<polyline points="431.04,266.16 431.04,272.4"/>
+<polyline points="419.04,272.4 443.04,272.4"/>
+<polyline points="422.88,277.68 439.2,277.68"/>
+<polyline points="426.72,282.96 435.36,282.96"/>
+<text x="275.04" y="69.48" font-size="12.0" textLength="12.67" lengthAdjust="spacingAndGlyphs" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" stroke="none" fill="#000" dominant-baseline="central">J8</text>
+<text x="275.04" y="462.84" font-size="12.0" textLength="42.01" lengthAdjust="spacingAndGlyphs" font-style="italic" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" stroke="none" fill="#000" dominant-baseline="central">4G CTL</text>
+<text x="183.36" y="158.16" font-size="12.0" textLength="50.69" lengthAdjust="spacingAndGlyphs" text-anchor="start" font-family="Helvetica,Arial,sans-serif" stroke="none" fill="#000" dominant-baseline="central">5 SPARE</text>
+<text x="183.36" y="230.16" font-size="12.0" textLength="61.34" lengthAdjust="spacingAndGlyphs" text-anchor="start" font-family="Helvetica,Arial,sans-serif" stroke="none" fill="#000" dominant-baseline="central">4 PWR_EN</text>
+<text x="183.36" y="302.16" font-size="12.0" textLength="50.02" lengthAdjust="spacingAndGlyphs" text-anchor="start" font-family="Helvetica,Arial,sans-serif" stroke="none" fill="#000" dominant-baseline="central">3 RESET</text>
+<text x="183.36" y="374.16" font-size="12.0" textLength="62.02" lengthAdjust="spacingAndGlyphs" text-anchor="start" font-family="Helvetica,Arial,sans-serif" stroke="none" fill="#000" dominant-baseline="central">2 PWRKEY</text>
+<text x="366.72" y="266.16" font-size="12.0" textLength="36.67" lengthAdjust="spacingAndGlyphs" text-anchor="end" font-family="Helvetica,Arial,sans-serif" stroke="none" fill="#000" dominant-baseline="central">1 GND</text>
+<text x="59.04" y="138.96" font-size="12.0" textLength="43.36" lengthAdjust="spacingAndGlyphs" text-anchor="start" font-family="Helvetica,Arial,sans-serif" stroke="none" fill="#000" dominant-baseline="central">GPIO10</text>
+<text x="59.04" y="210.96" font-size="12.0" textLength="43.36" lengthAdjust="spacingAndGlyphs" text-anchor="start" font-family="Helvetica,Arial,sans-serif" stroke="none" fill="#000" dominant-baseline="central">GPIO11</text>
+<text x="59.04" y="282.96" font-size="12.0" textLength="43.36" lengthAdjust="spacingAndGlyphs" text-anchor="start" font-family="Helvetica,Arial,sans-serif" stroke="none" fill="#000" dominant-baseline="central">GPIO12</text>
+<text x="59.04" y="354.96" font-size="12.0" textLength="43.36" lengthAdjust="spacingAndGlyphs" text-anchor="start" font-family="Helvetica,Arial,sans-serif" stroke="none" fill="#000" dominant-baseline="central">GPIO13</text>
+<text x="239.52" y="9.24" font-size="12.0" textLength="122.98" lengthAdjust="spacingAndGlyphs" font-weight="bold" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" stroke="none" fill="#000" dominant-baseline="central">J8：4G 模块控制接口</text>
+<text x="239.52" y="516.18" font-size="12.0" textLength="399.4" lengthAdjust="spacingAndGlyphs" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" stroke="none" fill="#000" dominant-baseline="central">J8 的 4 路控制线飞线到 UniKnect 模块排针：P_EN 高电平关断，PWRKEY</text>
+<text x="239.52" y="529.98" font-size="12.0" textLength="244.04" lengthAdjust="spacingAndGlyphs" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" stroke="none" fill="#000" dominant-baseline="central">拉高 ≥2 s 开机，RESET 高 ≥100 ms 复位。</text>
+</g></svg>

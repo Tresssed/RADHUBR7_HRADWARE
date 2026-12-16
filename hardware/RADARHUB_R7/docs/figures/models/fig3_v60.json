@@ -1,0 +1,156 @@
+{
+ "title": "60G 供电轨（V3V3 → R13 → V60）",
+ "caption": "R13（0.02 Ω）是 V3V3 到 V60 的唯一通路，V60 = V3V3 − I·0.02 Ω；C10 100 µF 与 C9 4.7 µF 储能，C8 100 nF 就近去耦。",
+ "style": {
+  "grid_px": 24,
+  "fontsize": 0.52,
+  "stroke": 0.055,
+  "junction_r": 0.085,
+  "margin": 1.4,
+  "label_gap": 0.42,
+  "stroke_rail": 0.075,
+  "stroke_frame": 0.045,
+  "label_style": "split",
+  "label_value_italic": true,
+  "label_ref_bold": false
+ },
+ "parts": [
+  {
+   "ref": "P1",
+   "kind": "PORT",
+   "pins": {
+    "1": "V3V3"
+   },
+   "at": [
+    -13,
+    0
+   ],
+   "dir": "left",
+   "value": "V3V3"
+  },
+  {
+   "ref": "R13",
+   "kind": "R",
+   "pins": {
+    "1": "V3V3",
+    "2": "V60"
+   },
+   "at": [
+    -11.0,
+    0
+   ],
+   "value": "0.02Ω"
+  },
+  {
+   "ref": "C10",
+   "kind": "CP",
+   "pins": {
+    "1": "V60",
+    "2": "GND"
+   },
+   "at": [
+    -6.0,
+    0
+   ],
+   "dir": "down",
+   "value": "100µ"
+  },
+  {
+   "ref": "C8",
+   "kind": "C",
+   "pins": {
+    "1": "V60",
+    "2": "GND"
+   },
+   "at": [
+    -2.5,
+    0
+   ],
+   "dir": "down",
+   "value": "100n"
+  },
+  {
+   "ref": "C9",
+   "kind": "C",
+   "pins": {
+    "1": "V60",
+    "2": "GND"
+   },
+   "at": [
+    1.0,
+    0
+   ],
+   "dir": "down",
+   "value": "4.7µ"
+  },
+  {
+   "ref": "P2",
+   "kind": "PORT",
+   "pins": {
+    "1": "V60"
+   },
+   "at": [
+    3.5,
+    0
+   ],
+   "value": "V60 → J3-1"
+  },
+  {
+   "ref": "G10",
+   "kind": "GND",
+   "pins": {
+    "1": "GND"
+   },
+   "at": [
+    -6.0,
+    -3.0
+   ],
+   "label": {
+    "ref": false,
+    "value": false
+   }
+  },
+  {
+   "ref": "G8",
+   "kind": "GND",
+   "pins": {
+    "1": "GND"
+   },
+   "at": [
+    -2.5,
+    -3.0
+   ],
+   "label": {
+    "ref": false,
+    "value": false
+   }
+  },
+  {
+   "ref": "G9",
+   "kind": "GND",
+   "pins": {
+    "1": "GND"
+   },
+   "at": [
+    1.0,
+    -3.0
+   ],
+   "label": {
+    "ref": false,
+    "value": false
+   }
+  }
+ ],
+ "text": [
+  {
+   "s": "V60 压降 = I × 0.02 Ω（0.6 A 时 12 mV）",
+   "at": [
+    -11.0,
+    -1.75
+   ],
+   "ha": "center",
+   "va": "center",
+   "size": 0.45
+  }
+ ]
+}

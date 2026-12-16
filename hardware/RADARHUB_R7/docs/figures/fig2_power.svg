@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="175.0mm" height="99.27mm" viewBox="0 0 924.0 524.16" style="background:#fff">
+<g stroke="#000" stroke-width="1.32" stroke-linecap="round" stroke-linejoin="round" fill="none">
+<line x1="420.0" y1="171.36" x2="420.0" y2="99.36"/>
+<line x1="144.0" y1="327.36" x2="180.0" y2="327.36"/>
+<line x1="180.0" y1="327.36" x2="180.0" y2="303.36"/>
+<line x1="180.0" y1="303.36" x2="204.0" y2="303.36"/>
+<line x1="252.0" y1="303.36" x2="324.0" y2="303.36"/>
+<line x1="660.0" y1="303.36" x2="660.0" y2="279.36"/>
+<line x1="828.0" y1="303.36" x2="828.0" y2="279.36"/>
+<line x1="660.0" y1="279.36" x2="828.0" y2="279.36"/>
+<line x1="636.0" y1="303.36" x2="660.0" y2="303.36"/>
+<line x1="828.0" y1="303.36" x2="852.0" y2="303.36"/>
+<line x1="684.0" y1="303.36" x2="684.0" y2="279.36"/>
+<line x1="756.0" y1="303.36" x2="756.0" y2="279.36"/>
+<line x1="420.0" y1="303.36" x2="420.0" y2="291.36"/>
+<line x1="372.0" y1="303.36" x2="492.0" y2="303.36"/>
+<line x1="168.0" y1="399.36" x2="168.0" y2="375.36"/>
+<line x1="348.0" y1="399.36" x2="348.0" y2="339.36"/>
+<line x1="420.0" y1="399.36" x2="420.0" y2="351.36"/>
+<line x1="684.0" y1="399.36" x2="684.0" y2="351.36"/>
+<line x1="168.0" y1="399.36" x2="876.0" y2="399.36"/>
+<line x1="144.0" y1="375.36" x2="168.0" y2="375.36"/>
+<line x1="564.0" y1="399.36" x2="564.0" y2="387.36"/>
+<circle cx="348.0" cy="399.36" r="2.04" fill="#000" stroke="none"/>
+<circle cx="420.0" cy="399.36" r="2.04" fill="#000" stroke="none"/>
+<circle cx="420.0" cy="303.36" r="2.04" fill="#000" stroke="none"/>
+<circle cx="564.0" cy="399.36" r="2.04" fill="#000" stroke="none"/>
+<circle cx="684.0" cy="399.36" r="2.04" fill="#000" stroke="none"/>
+<circle cx="684.0" cy="279.36" r="2.04" fill="#000" stroke="none"/>
+<circle cx="756.0" cy="399.36" r="2.04" fill="#000" stroke="none"/>
+<circle cx="756.0" cy="279.36" r="2.04" fill="#000" stroke="none"/>
+<rect x="36.0" y="279.36" width="96.0" height="144.0"/>
+<polyline points="132.0,375.36 144.0,375.36"/>
+<polyline points="132.0,327.36 144.0,327.36"/>
+<rect x="211.2" y="297.6" width="33.6" height="11.52"/>
+<polyline points="204.0,303.36 252.0,303.36"/>
+<polyline points="348.0,339.36 348.0,322.56"/>
+<polyline points="335.52,322.56 360.48,322.56"/>
+<polyline points="335.52,316.8 343.2,316.8"/>
+<polyline points="352.8,316.8 360.48,316.8"/>
+<polyline points="339.36,316.8 339.36,303.36"/>
+<polyline points="339.36,303.36 324.0,303.36"/>
+<polyline points="356.64,316.8 356.64,303.36"/>
+<polyline points="356.64,303.36 372.0,303.36"/>
+<polyline points="348.0,316.8 348.0,303.36"/>
+<polyline points="348.0,312.48 348.0,305.76"/>
+<polygon points="349.73,309.12 346.27,309.12 348.0,305.28" fill="black" stroke="none"/>
+<rect x="504.0" y="231.36" width="120.0" height="144.0"/>
+<polyline points="504.0,303.36 492.0,303.36"/>
+<polyline points="624.0,303.36 636.0,303.36"/>
+<polyline points="564.0,375.36 564.0,387.36"/>
+<polyline points="420.0,303.36 420.0,324.48"/>
+<polyline points="409.92,324.48 430.08,324.48"/>
+<polyline points="409.92,330.24 430.08,330.24"/>
+<polyline points="420.0,330.24 420.0,351.36"/>
+<polyline points="684.0,303.36 684.0,324.48"/>
+<polyline points="673.92,324.48 694.08,324.48"/>
+<polyline points="675.36,330.48 675.81,331.04 676.29,331.56 676.81,332.06 677.36,332.52 677.94,332.94 678.54,333.32 679.17,333.66 679.82,333.96 680.49,334.21 681.17,334.42 681.87,334.59 682.57,334.71 683.29,334.78 684.0,334.8 684.71,334.78 685.43,334.71 686.13,334.59 686.83,334.42 687.51,334.21 688.18,333.96 688.83,333.66 689.46,333.32 690.06,332.94 690.64,332.52 691.19,332.06 691.71,331.56 692.19,331.04 692.64,330.48"/>
+<polyline points="684.0,334.8 684.0,351.36"/>
+<text x="694.08" y="314.16" font-size="8.16" textLength="4.77" lengthAdjust="spacingAndGlyphs" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" stroke="none" fill="#000" dominant-baseline="central">+</text>
+<polyline points="756.0,303.36 756.0,317.76"/>
+<polyline points="756.0,336.96 756.0,351.36"/>
+<polyline points="756.0,317.76 760.8,319.36 751.2,322.56 760.8,325.76 751.2,328.96 760.8,332.16 751.2,335.36 756.0,336.96"/>
+<polyline points="756.0,351.36 756.0,369.36"/>
+<polyline points="756.0,381.36 756.0,399.36"/>
+<polygon points="747.6,369.36 764.4,369.36 756.0,381.36"/>
+<polyline points="747.6,381.36 764.4,381.36"/>
+<polygon points="771.5,390.57 774.09,387.98 775.68,392.16" fill="black" stroke="none"/>
+<polyline points="766.56,383.04 772.8,389.28"/>
+<polygon points="766.7,397.29 769.29,394.7 770.88,398.88" fill="black" stroke="none"/>
+<polyline points="761.76,389.76 768.0,396.0"/>
+<polyline points="852.0,303.36 862.08,303.36"/>
+<polygon points="862.08,296.64 868.8,296.64 874.56,303.36 868.8,310.08 862.08,310.08"/>
+<rect x="384.0" y="183.36" width="72.0" height="96.0"/>
+<polyline points="420.0,279.36 420.0,291.36"/>
+<polyline points="420.0,183.36 420.0,171.36"/>
+<polyline points="420.0,99.36 420.0,89.28"/>
+<polygon points="413.28,89.28 413.28,82.56 420.0,76.8 426.72,82.56 426.72,89.28"/>
+<polyline points="876.0,399.36 876.0,405.6"/>
+<polyline points="864.0,405.6 888.0,405.6"/>
+<polyline points="867.84,410.88 884.16,410.88"/>
+<polyline points="871.68,416.16 880.32,416.16"/>
+<text x="440.88" y="320.46" font-size="12.0" textLength="15.34" lengthAdjust="spacingAndGlyphs" text-anchor="start" font-family="Helvetica,Arial,sans-serif" stroke="none" fill="#000" dominant-baseline="central">C1</text>
+<text x="440.88" y="334.26" font-size="12.0" textLength="20.02" lengthAdjust="spacingAndGlyphs" text-anchor="start" font-family="Helvetica,Arial,sans-serif" stroke="none" fill="#000" dominant-baseline="central">10u</text>
+<text x="706.08" y="320.46" font-size="12.0" textLength="15.34" lengthAdjust="spacingAndGlyphs" text-anchor="start" font-family="Helvetica,Arial,sans-serif" stroke="none" fill="#000" dominant-baseline="central">C2</text>
+<text x="706.08" y="334.26" font-size="12.0" textLength="26.69" lengthAdjust="spacingAndGlyphs" text-anchor="start" font-family="Helvetica,Arial,sans-serif" stroke="none" fill="#000" dominant-baseline="central">100u</text>
+<text x="772.08" y="320.46" font-size="12.0" textLength="15.34" lengthAdjust="spacingAndGlyphs" text-anchor="start" font-family="Helvetica,Arial,sans-serif" stroke="none" fill="#000" dominant-baseline="central">R1</text>
+<text x="772.08" y="334.26" font-size="12.0" textLength="12.67" lengthAdjust="spacingAndGlyphs" text-anchor="start" font-family="Helvetica,Arial,sans-serif" stroke="none" fill="#000" dominant-baseline="central">1k</text>
+<text x="786.48" y="368.46" font-size="12.0" textLength="15.34" lengthAdjust="spacingAndGlyphs" text-anchor="start" font-family="Helvetica,Arial,sans-serif" stroke="none" fill="#000" dominant-baseline="central">D1</text>
+<text x="786.48" y="382.26" font-size="12.0" textLength="42.67" lengthAdjust="spacingAndGlyphs" text-anchor="start" font-family="Helvetica,Arial,sans-serif" stroke="none" fill="#000" dominant-baseline="central">GREEN</text>
+<text x="228.0" y="280.68" font-size="12.0" textLength="14.0" lengthAdjust="spacingAndGlyphs" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" stroke="none" fill="#000" dominant-baseline="central">F1</text>
+<text x="228.0" y="326.04" font-size="12.0" textLength="14.68" lengthAdjust="spacingAndGlyphs" font-style="italic" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" stroke="none" fill="#000" dominant-baseline="central">2A</text>
+<text x="348.0" y="277.38" font-size="12.0" textLength="16.01" lengthAdjust="spacingAndGlyphs" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" stroke="none" fill="#000" dominant-baseline="central">Q1</text>
+<text x="348.0" y="291.18" font-size="12.0" textLength="39.34" lengthAdjust="spacingAndGlyphs" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" stroke="none" fill="#000" dominant-baseline="central">P-MOS</text>
+<text x="564.0" y="296.46" font-size="12.0" textLength="15.34" lengthAdjust="spacingAndGlyphs" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" stroke="none" fill="#000" dominant-baseline="central">U2</text>
+<text x="564.0" y="310.26" font-size="12.0" textLength="52.69" lengthAdjust="spacingAndGlyphs" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" stroke="none" fill="#000" dominant-baseline="central">3.3V LDO</text>
+<text x="84.0" y="262.68" font-size="12.0" textLength="12.67" lengthAdjust="spacingAndGlyphs" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" stroke="none" fill="#000" dominant-baseline="central">J1</text>
+<text x="84.0" y="440.04" font-size="12.0" textLength="40.02" lengthAdjust="spacingAndGlyphs" font-style="italic" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" stroke="none" fill="#000" dominant-baseline="central">5.1V IN</text>
+<text x="127.68" y="375.36" font-size="12.0" textLength="36.67" lengthAdjust="spacingAndGlyphs" text-anchor="end" font-family="Helvetica,Arial,sans-serif" stroke="none" fill="#000" dominant-baseline="central">2 GND</text>
+<text x="127.68" y="327.36" font-size="12.0" textLength="24.68" lengthAdjust="spacingAndGlyphs" text-anchor="end" font-family="Helvetica,Arial,sans-serif" stroke="none" fill="#000" dominant-baseline="central">1 5V</text>
+<text x="508.32" y="303.36" font-size="12.0" textLength="12.0" lengthAdjust="spacingAndGlyphs" text-anchor="start" font-family="Helvetica,Arial,sans-serif" stroke="none" fill="#000" dominant-baseline="central">IN</text>
+<text x="619.68" y="303.36" font-size="12.0" textLength="25.33" lengthAdjust="spacingAndGlyphs" text-anchor="end" font-family="Helvetica,Arial,sans-serif" stroke="none" fill="#000" dominant-baseline="central">OUT</text>
+<text x="564.0" y="371.04" font-size="12.0" textLength="26.66" lengthAdjust="spacingAndGlyphs" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" stroke="none" fill="#000" dominant-baseline="central">GND</text>
+<text x="420.0" y="275.04" font-size="12.0" textLength="6.67" lengthAdjust="spacingAndGlyphs" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" stroke="none" fill="#000" dominant-baseline="central">1</text>
+<text x="420.0" y="187.68" font-size="12.0" textLength="6.67" lengthAdjust="spacingAndGlyphs" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" stroke="none" fill="#000" dominant-baseline="central">2</text>
+<text x="420.0" y="68.16" font-size="12.0" textLength="112.06" lengthAdjust="spacingAndGlyphs" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" stroke="none" fill="#000" dominant-baseline="central">→ EXT_5V / ESP 5V</text>
+<text x="372.0" y="231.36" font-size="12.0" textLength="89.03" lengthAdjust="spacingAndGlyphs" text-anchor="end" font-family="Helvetica,Arial,sans-serif" stroke="none" fill="#000" dominant-baseline="central">断开 = ESP 断电</text>
+<text x="852.0" y="284.16" font-size="12.0" textLength="29.35" lengthAdjust="spacingAndGlyphs" text-anchor="start" font-family="Helvetica,Arial,sans-serif" stroke="none" fill="#000" dominant-baseline="central">V3V3</text>
+<text x="468.0" y="231.36" font-size="12.0" textLength="20.68" lengthAdjust="spacingAndGlyphs" text-anchor="start" font-family="Helvetica,Arial,sans-serif" stroke="none" fill="#000" dominant-baseline="central">JP1</text>
+<text x="462.0" y="9.24" font-size="12.0" textLength="141.37" lengthAdjust="spacingAndGlyphs" font-weight="bold" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" stroke="none" fill="#000" dominant-baseline="central">5V 输入保护与 3.3V 稳压</text>
+<text x="462.0" y="493.38" font-size="12.0" textLength="846.92" lengthAdjust="spacingAndGlyphs" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" stroke="none" fill="#000" dominant-baseline="central">J1 → 2 A 自恢复保险丝 F1 （1812，保持 2 A / 跳闸 4 A）→ P-MOS 反接保护 Q1 （AO4407）→ V5_SAFE；JP1 引出 ESP 5V，U2（LM1085IT-3.3，3 A）稳</text>
+<text x="462.0" y="507.18" font-size="12.0" textLength="159.36" lengthAdjust="spacingAndGlyphs" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" stroke="none" fill="#000" dominant-baseline="central">压出 V3V3，D1 为电源指示。</text>
+</g></svg>

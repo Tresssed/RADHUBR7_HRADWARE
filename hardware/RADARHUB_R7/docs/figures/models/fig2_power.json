@@ -1,0 +1,273 @@
+{
+ "title": "5V 输入保护与 3.3V 稳压",
+ "caption": "J1 → 2 A 自恢复保险丝 F1（1812，保持 2 A / 跳闸 4 A）→ P-MOS 反接保护 Q1（AO4407）→ V5_SAFE；JP1 引出 ESP 5V，U2（LM1085IT-3.3，3 A）稳压出 V3V3，D1 为电源指示。",
+ "style": {
+  "grid_px": 24,
+  "fontsize": 0.5,
+  "stroke": 0.055,
+  "junction_r": 0.085,
+  "margin": 1.5,
+  "label_gap": 0.42,
+  "stroke_rail": 0.075,
+  "stroke_frame": 0.045,
+  "label_style": "split",
+  "label_value_italic": true,
+  "label_ref_bold": false
+ },
+ "parts": [
+  {
+   "ref": "J1",
+   "kind": "CONN",
+   "pins": {
+    "2 GND": "GND",
+    "1 5V": "V5_IN"
+   },
+   "at": [
+    -17,
+    -1
+   ],
+   "sides": {
+    "right": [
+     "2 GND",
+     "1 5V"
+    ]
+   },
+   "w": 4.0,
+   "h": 6.0,
+   "anchor": "center",
+   "value": "5.1V IN"
+  },
+  {
+   "ref": "F1",
+   "kind": "FUSE",
+   "pins": {
+    "1": "V5_IN",
+    "2": "VFUSE"
+   },
+   "at": [
+    -12.0,
+    1.0
+   ],
+   "value": "2A"
+  },
+  {
+   "ref": "Q1",
+   "kind": "PMOS",
+   "pins": {
+    "S": "VFUSE",
+    "D": "V5_SAFE",
+    "G": "GND"
+   },
+   "at": [
+    -7.0,
+    1.0
+   ],
+   "anchor": "S",
+   "dir": "up",
+   "value": "P-MOS"
+  },
+  {
+   "ref": "U2",
+   "kind": "BOX",
+   "pins": {
+    "IN": "V5_SAFE",
+    "OUT": "V3V3",
+    "GND": "GND"
+   },
+   "at": [
+    3.0,
+    1.0
+   ],
+   "sides": {
+    "left": [
+     "IN"
+    ],
+    "right": [
+     "OUT"
+    ],
+    "bottom": [
+     "GND"
+    ]
+   },
+   "w": 5.0,
+   "h": 6.0,
+   "anchor": "center",
+   "value": "3.3V LDO",
+   "label": {
+    "pos": "inside"
+   }
+  },
+  {
+   "ref": "C1",
+   "kind": "C",
+   "pins": {
+    "1": "V5_SAFE",
+    "2": "GND"
+   },
+   "at": [
+    -3.0,
+    1.0
+   ],
+   "dir": "down",
+   "value": "10u"
+  },
+  {
+   "ref": "C2",
+   "kind": "CP",
+   "pins": {
+    "1": "V3V3",
+    "2": "GND"
+   },
+   "at": [
+    8.0,
+    1.0
+   ],
+   "dir": "down",
+   "value": "100u"
+  },
+  {
+   "ref": "R1",
+   "kind": "R",
+   "pins": {
+    "1": "V3V3",
+    "2": "LED_A"
+   },
+   "at": [
+    11.0,
+    1.0
+   ],
+   "dir": "down",
+   "value": "1k"
+  },
+  {
+   "ref": "D1",
+   "kind": "LED",
+   "pins": {
+    "1": "LED_A",
+    "2": "GND"
+   },
+   "at": [
+    11.0,
+    -1.0
+   ],
+   "dir": "down",
+   "value": "GREEN"
+  },
+  {
+   "ref": "J42",
+   "kind": "PORT",
+   "pins": {
+    "1": "V3V3"
+   },
+   "at": [
+    15.0,
+    1.0
+   ],
+   "label": {
+    "ref": false,
+    "value": false
+   }
+  },
+  {
+   "ref": "JP1",
+   "kind": "CONN",
+   "pins": {
+    "1": "V5_SAFE",
+    "2": "EXT_5V"
+   },
+   "at": [
+    -3.0,
+    4.0
+   ],
+   "sides": {
+    "bottom": [
+     "1"
+    ],
+    "top": [
+     "2"
+    ]
+   },
+   "w": 3.0,
+   "h": 4.0,
+   "anchor": "center",
+   "label": {
+    "ref": false,
+    "value": false
+   }
+  },
+  {
+   "ref": "J43",
+   "kind": "PORT",
+   "pins": {
+    "1": "EXT_5V"
+   },
+   "at": [
+    -3.0,
+    9.5
+   ],
+   "dir": "up",
+   "label": {
+    "ref": false,
+    "value": false
+   }
+  },
+  {
+   "ref": "G1",
+   "kind": "GND",
+   "pins": {
+    "1": "GND"
+   },
+   "at": [
+    16.0,
+    -3.0
+   ],
+   "label": {
+    "ref": false,
+    "value": false
+   }
+  }
+ ],
+ "text": [
+  {
+   "s": "→ EXT_5V / ESP 5V",
+   "at": [
+    -3.0,
+    10.8
+   ],
+   "ha": "center",
+   "va": "center",
+   "size": 0.5
+  },
+  {
+   "s": "断开 = ESP 断电",
+   "at": [
+    -5.0,
+    4.0
+   ],
+   "ha": "right",
+   "va": "center",
+   "size": 0.5
+  },
+  {
+   "s": "V3V3",
+   "at": [
+    15.0,
+    1.8
+   ],
+   "ha": "left",
+   "va": "center",
+   "size": 0.5
+  },
+  {
+   "s": "JP1",
+   "at": [
+    -1.0,
+    4.0
+   ],
+   "ha": "left",
+   "va": "center",
+   "size": 0.5
+  }
+ ],
+ "figure_text": true
+}

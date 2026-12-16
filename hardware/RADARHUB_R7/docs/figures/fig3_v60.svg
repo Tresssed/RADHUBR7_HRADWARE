@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="175.0mm" height="65.03mm" viewBox="0 0 561.26 208.58" style="background:#fff">
+<g stroke="#000" stroke-width="1.32" stroke-linecap="round" stroke-linejoin="round" fill="none">
+<line x1="87.19" y1="82.58" x2="135.19" y2="82.58"/>
+<line x1="207.19" y1="82.58" x2="207.19" y2="58.58"/>
+<line x1="459.19" y1="82.58" x2="459.19" y2="58.58"/>
+<line x1="207.19" y1="58.58" x2="459.19" y2="58.58"/>
+<line x1="183.19" y1="82.58" x2="207.19" y2="82.58"/>
+<line x1="459.19" y1="82.58" x2="483.19" y2="82.58"/>
+<line x1="255.19" y1="82.58" x2="255.19" y2="58.58"/>
+<line x1="339.19" y1="82.58" x2="339.19" y2="58.58"/>
+<line x1="423.19" y1="82.58" x2="423.19" y2="58.58"/>
+<line x1="255.19" y1="154.58" x2="255.19" y2="130.58"/>
+<line x1="339.19" y1="154.58" x2="339.19" y2="130.58"/>
+<line x1="423.19" y1="154.58" x2="423.19" y2="130.58"/>
+<line x1="255.19" y1="130.58" x2="423.19" y2="130.58"/>
+<circle cx="255.19" cy="58.58" r="2.04" fill="#000" stroke="none"/>
+<circle cx="339.19" cy="130.58" r="2.04" fill="#000" stroke="none"/>
+<circle cx="339.19" cy="58.58" r="2.04" fill="#000" stroke="none"/>
+<circle cx="423.19" cy="58.58" r="2.04" fill="#000" stroke="none"/>
+<polyline points="87.19,82.58 77.11,82.58"/>
+<polygon points="77.11,89.3 70.39,89.3 64.63,82.58 70.39,75.86 77.11,75.86"/>
+<polyline points="135.19,82.58 149.59,82.58"/>
+<polyline points="168.79,82.58 183.19,82.58"/>
+<polyline points="149.59,82.58 151.19,77.78 154.39,87.38 157.59,77.78 160.79,87.38 163.99,77.78 167.19,87.38 168.79,82.58"/>
+<polyline points="255.19,82.58 255.19,103.7"/>
+<polyline points="245.11,103.7 265.27,103.7"/>
+<polyline points="246.55,109.7 247.0,110.26 247.48,110.78 248.0,111.28 248.55,111.74 249.13,112.16 249.73,112.54 250.36,112.88 251.01,113.18 251.68,113.43 252.36,113.64 253.06,113.81 253.76,113.92 254.48,114.0 255.19,114.02 255.91,114.0 256.62,113.92 257.32,113.81 258.02,113.64 258.7,113.43 259.37,113.18 260.02,112.88 260.65,112.54 261.25,112.16 261.83,111.74 262.38,111.28 262.9,110.78 263.38,110.26 263.83,109.7"/>
+<polyline points="255.19,114.02 255.19,130.58"/>
+<text x="265.27" y="93.38" font-size="8.16" textLength="4.77" lengthAdjust="spacingAndGlyphs" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" stroke="none" fill="#000" dominant-baseline="central">+</text>
+<polyline points="339.19,82.58 339.19,103.7"/>
+<polyline points="329.11,103.7 349.27,103.7"/>
+<polyline points="329.11,109.46 349.27,109.46"/>
+<polyline points="339.19,109.46 339.19,130.58"/>
+<polyline points="423.19,82.58 423.19,103.7"/>
+<polyline points="413.11,103.7 433.27,103.7"/>
+<polyline points="413.11,109.46 433.27,109.46"/>
+<polyline points="423.19,109.46 423.19,130.58"/>
+<polyline points="483.19,82.58 493.27,82.58"/>
+<polygon points="493.27,75.86 499.99,75.86 505.75,82.58 499.99,89.3 493.27,89.3"/>
+<polyline points="255.19,154.58 255.19,160.82"/>
+<polyline points="243.19,160.82 267.19,160.82"/>
+<polyline points="247.03,166.1 263.35,166.1"/>
+<polyline points="250.87,171.38 259.51,171.38"/>
+<polyline points="339.19,154.58 339.19,160.82"/>
+<polyline points="327.19,160.82 351.19,160.82"/>
+<polyline points="331.03,166.1 347.35,166.1"/>
+<polyline points="334.87,171.38 343.51,171.38"/>
+<polyline points="423.19,154.58 423.19,160.82"/>
+<polyline points="411.19,160.82 435.19,160.82"/>
+<polyline points="415.03,166.1 431.35,166.1"/>
+<polyline points="418.87,171.38 427.51,171.38"/>
+<text x="159.19" y="59.64" font-size="12.48" textLength="22.89" lengthAdjust="spacingAndGlyphs" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" stroke="none" fill="#000" dominant-baseline="central">R13</text>
+<text x="159.19" y="105.52" font-size="12.48" textLength="33.98" lengthAdjust="spacingAndGlyphs" font-style="italic" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" stroke="none" fill="#000" dominant-baseline="central">0.02Ω</text>
+<text x="277.27" y="99.4" font-size="12.48" textLength="22.89" lengthAdjust="spacingAndGlyphs" text-anchor="start" font-family="Helvetica,Arial,sans-serif" stroke="none" fill="#000" dominant-baseline="central">C10</text>
+<text x="277.27" y="113.76" font-size="12.48" textLength="28.01" lengthAdjust="spacingAndGlyphs" text-anchor="start" font-family="Helvetica,Arial,sans-serif" stroke="none" fill="#000" dominant-baseline="central">100µ</text>
+<text x="360.07" y="99.4" font-size="12.48" textLength="15.95" lengthAdjust="spacingAndGlyphs" text-anchor="start" font-family="Helvetica,Arial,sans-serif" stroke="none" fill="#000" dominant-baseline="central">C8</text>
+<text x="360.07" y="113.76" font-size="12.48" textLength="27.76" lengthAdjust="spacingAndGlyphs" text-anchor="start" font-family="Helvetica,Arial,sans-serif" stroke="none" fill="#000" dominant-baseline="central">100n</text>
+<text x="444.07" y="99.4" font-size="12.48" textLength="15.95" lengthAdjust="spacingAndGlyphs" text-anchor="start" font-family="Helvetica,Arial,sans-serif" stroke="none" fill="#000" dominant-baseline="central">C9</text>
+<text x="444.07" y="113.76" font-size="12.48" textLength="24.54" lengthAdjust="spacingAndGlyphs" text-anchor="start" font-family="Helvetica,Arial,sans-serif" stroke="none" fill="#000" dominant-baseline="central">4.7µ</text>
+<text x="75.67" y="51.26" font-size="12.48" textLength="15.26" lengthAdjust="spacingAndGlyphs" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" stroke="none" fill="#000" dominant-baseline="central">P1</text>
+<text x="75.67" y="65.61" font-size="12.48" textLength="30.53" lengthAdjust="spacingAndGlyphs" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" stroke="none" fill="#000" dominant-baseline="central">V3V3</text>
+<text x="494.71" y="51.26" font-size="12.48" textLength="15.26" lengthAdjust="spacingAndGlyphs" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" stroke="none" fill="#000" dominant-baseline="central">P2</text>
+<text x="494.71" y="65.61" font-size="12.48" textLength="65.89" lengthAdjust="spacingAndGlyphs" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" stroke="none" fill="#000" dominant-baseline="central">V60 → J3-1</text>
+<text x="135.19" y="124.58" font-size="10.8" textLength="203.18" lengthAdjust="spacingAndGlyphs" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" stroke="none" fill="#000" dominant-baseline="central">V60 压降 = I × 0.02 Ω（0.6 A 时 12 mV）</text>
+</g></svg>

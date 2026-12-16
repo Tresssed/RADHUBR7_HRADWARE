@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="175.0mm" height="159.17mm" viewBox="0 0 443.04 402.96" style="background:#fff">
+<g stroke="#000" stroke-width="1.32" stroke-linecap="round" stroke-linejoin="round" fill="none">
+<line x1="59.04" y1="230.16" x2="203.04" y2="230.16"/>
+<line x1="59.04" y1="158.16" x2="203.04" y2="158.16"/>
+<line x1="347.04" y1="194.16" x2="395.04" y2="194.16"/>
+<polyline points="59.04,158.16 48.96,158.16"/>
+<polygon points="48.96,164.88 42.24,164.88 36.48,158.16 42.24,151.44 48.96,151.44"/>
+<polyline points="59.04,230.16 48.96,230.16"/>
+<polygon points="48.96,236.88 42.24,236.88 36.48,230.16 42.24,223.44 48.96,223.44"/>
+<rect x="215.04" y="86.16" width="120.0" height="216.0"/>
+<polyline points="215.04,158.16 203.04,158.16"/>
+<polyline points="215.04,230.16 203.04,230.16"/>
+<polyline points="335.04,194.16 347.04,194.16"/>
+<polyline points="395.04,194.16 395.04,200.4"/>
+<polyline points="383.04,200.4 407.04,200.4"/>
+<polyline points="386.88,205.68 403.2,205.68"/>
+<polyline points="390.72,210.96 399.36,210.96"/>
+<text x="275.04" y="69.48" font-size="12.0" textLength="12.67" lengthAdjust="spacingAndGlyphs" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" stroke="none" fill="#000" dominant-baseline="central">J6</text>
+<text x="275.04" y="318.84" font-size="12.0" textLength="84.68" lengthAdjust="spacingAndGlyphs" font-style="italic" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" stroke="none" fill="#000" dominant-baseline="central">UniKnect UART</text>
+<text x="219.36" y="158.16" font-size="12.0" textLength="6.67" lengthAdjust="spacingAndGlyphs" text-anchor="start" font-family="Helvetica,Arial,sans-serif" stroke="none" fill="#000" dominant-baseline="central">1</text>
+<text x="219.36" y="230.16" font-size="12.0" textLength="6.67" lengthAdjust="spacingAndGlyphs" text-anchor="start" font-family="Helvetica,Arial,sans-serif" stroke="none" fill="#000" dominant-baseline="central">2</text>
+<text x="330.72" y="194.16" font-size="12.0" textLength="6.67" lengthAdjust="spacingAndGlyphs" text-anchor="end" font-family="Helvetica,Arial,sans-serif" stroke="none" fill="#000" dominant-baseline="central">3</text>
+<text x="59.04" y="114.96" font-size="12.0" textLength="93.37" lengthAdjust="spacingAndGlyphs" text-anchor="start" font-family="Helvetica,Arial,sans-serif" stroke="none" fill="#000" dominant-baseline="central">4G_TX ← GPIO6</text>
+<text x="59.04" y="186.96" font-size="12.0" textLength="94.7" lengthAdjust="spacingAndGlyphs" text-anchor="start" font-family="Helvetica,Arial,sans-serif" stroke="none" fill="#000" dominant-baseline="central">4G_RX → GPIO7</text>
+<text x="221.52" y="9.24" font-size="12.0" textLength="113.08" lengthAdjust="spacingAndGlyphs" font-weight="bold" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" stroke="none" fill="#000" dominant-baseline="central">4G 模块 UART 接口</text>
+<text x="221.52" y="372.18" font-size="12.0" textLength="362.8" lengthAdjust="spacingAndGlyphs" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" stroke="none" fill="#000" dominant-baseline="central">J6 为 3 线 TTL 串口（115200 8N1）：pin1/2 分别为 4G_TX/4G_RX</text>
+<text x="221.52" y="385.98" font-size="12.0" textLength="288.71" lengthAdjust="spacingAndGlyphs" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" stroke="none" fill="#000" dominant-baseline="central">（网络名取 ESP 侧），pin3 地；板上无串阻与 ESD。</text>
+</g></svg>

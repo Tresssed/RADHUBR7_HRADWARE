@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120.0mm" height="209.24mm" viewBox="0 0 326.49 569.29" style="background:#fff">
+<g stroke="#000" stroke-width="1.32" stroke-linecap="round" stroke-linejoin="round" fill="none">
+<line x1="225.6" y1="285.51" x2="261.6" y2="285.51"/>
+<line x1="225.6" y1="333.51" x2="261.6" y2="333.51"/>
+<line x1="165.6" y1="225.51" x2="165.6" y2="165.51"/>
+<line x1="117.6" y1="225.51" x2="117.6" y2="165.51"/>
+<line x1="165.6" y1="117.51" x2="165.6" y2="81.51"/>
+<line x1="105.6" y1="429.51" x2="105.6" y2="393.51"/>
+<line x1="105.6" y1="417.51" x2="177.6" y2="417.51"/>
+<line x1="141.6" y1="417.51" x2="141.6" y2="393.51"/>
+<line x1="177.6" y1="417.51" x2="177.6" y2="393.51"/>
+<line x1="33.6" y1="309.51" x2="33.6" y2="117.51"/>
+<line x1="117.6" y1="117.51" x2="117.6" y2="81.51"/>
+<line x1="33.6" y1="117.51" x2="117.6" y2="117.51"/>
+<line x1="33.6" y1="309.51" x2="57.6" y2="309.51"/>
+<circle cx="105.6" cy="417.51" r="2.04" fill="#000" stroke="none"/>
+<circle cx="117.6" cy="165.51" r="2.04" fill="#000" stroke="none"/>
+<circle cx="117.6" cy="117.51" r="2.04" fill="#000" stroke="none"/>
+<circle cx="141.6" cy="417.51" r="2.04" fill="#000" stroke="none"/>
+<circle cx="165.6" cy="165.51" r="2.04" fill="#000" stroke="none"/>
+<circle cx="165.6" cy="117.51" r="2.04" fill="#000" stroke="none"/>
+<rect x="69.6" y="237.51" width="144.0" height="144.0"/>
+<polyline points="69.6,309.51 57.6,309.51"/>
+<polyline points="213.6,333.51 225.6,333.51"/>
+<polyline points="213.6,285.51 225.6,285.51"/>
+<polyline points="117.6,237.51 117.6,225.51"/>
+<polyline points="165.6,237.51 165.6,225.51"/>
+<polyline points="177.6,381.51 177.6,393.51"/>
+<polyline points="141.6,381.51 141.6,393.51"/>
+<polyline points="105.6,381.51 105.6,393.51"/>
+<polyline points="117.6,117.51 132.0,117.51"/>
+<polyline points="151.2,117.51 165.6,117.51"/>
+<polyline points="132.0,117.51 133.6,112.71 136.8,122.31 140.0,112.71 143.2,122.31 146.4,112.71 149.6,122.31 151.2,117.51"/>
+<polyline points="117.6,117.51 117.6,131.91"/>
+<polyline points="117.6,151.11 117.6,165.51"/>
+<polyline points="117.6,131.91 122.4,133.51 112.8,136.71 122.4,139.91 112.8,143.11 122.4,146.31 112.8,149.51 117.6,151.11"/>
+<polyline points="165.6,117.51 165.6,131.91"/>
+<polyline points="165.6,151.11 165.6,165.51"/>
+<polyline points="165.6,131.91 170.4,133.51 160.8,136.71 170.4,139.91 160.8,143.11 170.4,146.31 160.8,149.51 165.6,151.11"/>
+<polyline points="117.6,165.51 138.72,165.51"/>
+<polyline points="138.72,175.59 138.72,155.43"/>
+<polyline points="144.48,175.59 144.48,155.43"/>
+<polyline points="144.48,165.51 165.6,165.51"/>
+<polyline points="117.6,81.51 117.6,71.43"/>
+<polygon points="110.88,71.43 110.88,64.71 117.6,58.95 124.32,64.71 124.32,71.43"/>
+<polyline points="165.6,81.51 165.6,71.43"/>
+<polygon points="158.88,71.43 158.88,64.71 165.6,58.95 172.32,64.71 172.32,71.43"/>
+<polyline points="261.6,285.51 271.68,285.51"/>
+<polygon points="271.68,278.79 278.4,278.79 284.16,285.51 278.4,292.23 271.68,292.23"/>
+<polyline points="261.6,333.51 271.68,333.51"/>
+<polygon points="271.68,326.79 278.4,326.79 284.16,333.51 278.4,340.23 271.68,340.23"/>
+<polyline points="105.6,429.51 105.6,435.75"/>
+<polyline points="93.6,435.75 117.6,435.75"/>
+<polyline points="97.44,441.03 113.76,441.03"/>
+<polyline points="101.28,446.31 109.92,446.31"/>
+<text x="101.52" y="134.33" font-size="12.48" textLength="22.89" lengthAdjust="spacingAndGlyphs" text-anchor="end" font-family="Helvetica,Arial,sans-serif" stroke="none" fill="#000" dominant-baseline="central">R14</text>
+<text x="101.52" y="148.69" font-size="12.48" textLength="23.57" lengthAdjust="spacingAndGlyphs" text-anchor="end" font-family="Helvetica,Arial,sans-serif" stroke="none" fill="#000" dominant-baseline="central">10Ω</text>
+<text x="141.6" y="87.39" font-size="12.48" textLength="22.89" lengthAdjust="spacingAndGlyphs" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" stroke="none" fill="#000" dominant-baseline="central">R13</text>
+<text x="141.6" y="101.74" font-size="12.48" textLength="33.98" lengthAdjust="spacingAndGlyphs" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" stroke="none" fill="#000" dominant-baseline="central">0.02Ω</text>
+<text x="181.68" y="134.33" font-size="12.48" textLength="22.89" lengthAdjust="spacingAndGlyphs" text-anchor="start" font-family="Helvetica,Arial,sans-serif" stroke="none" fill="#000" dominant-baseline="central">R15</text>
+<text x="181.68" y="148.69" font-size="12.48" textLength="23.57" lengthAdjust="spacingAndGlyphs" text-anchor="start" font-family="Helvetica,Arial,sans-serif" stroke="none" fill="#000" dominant-baseline="central">10Ω</text>
+<text x="141.6" y="186.08" font-size="12.48" textLength="22.89" lengthAdjust="spacingAndGlyphs" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" stroke="none" fill="#000" dominant-baseline="central">C14</text>
+<text x="141.6" y="200.43" font-size="12.48" textLength="27.76" lengthAdjust="spacingAndGlyphs" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" stroke="none" fill="#000" dominant-baseline="central">100n</text>
+<text x="141.6" y="302.33" font-size="12.48" textLength="15.95" lengthAdjust="spacingAndGlyphs" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" stroke="none" fill="#000" dominant-baseline="central">U3</text>
+<text x="141.6" y="316.69" font-size="12.48" textLength="49.94" lengthAdjust="spacingAndGlyphs" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" stroke="none" fill="#000" dominant-baseline="central">INA219A</text>
+<text x="100.32" y="69.99" font-size="12.48" textLength="30.53" lengthAdjust="spacingAndGlyphs" text-anchor="end" font-family="Helvetica,Arial,sans-serif" stroke="none" fill="#000" dominant-baseline="central">V3V3</text>
+<text x="182.88" y="69.99" font-size="12.48" textLength="22.2" lengthAdjust="spacingAndGlyphs" text-anchor="start" font-family="Helvetica,Arial,sans-serif" stroke="none" fill="#000" dominant-baseline="central">V60</text>
+<text x="273.12" y="261.37" font-size="12.48" textLength="38.15" lengthAdjust="spacingAndGlyphs" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" stroke="none" fill="#000" dominant-baseline="central">SCL_L</text>
+<text x="273.12" y="309.37" font-size="12.48" textLength="39.54" lengthAdjust="spacingAndGlyphs" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" stroke="none" fill="#000" dominant-baseline="central">SDA_L</text>
+<text x="73.92" y="309.51" font-size="12.48" textLength="16.65" lengthAdjust="spacingAndGlyphs" text-anchor="start" font-family="Helvetica,Arial,sans-serif" stroke="none" fill="#000" dominant-baseline="central">VS</text>
+<text x="209.28" y="333.51" font-size="12.48" textLength="25.66" lengthAdjust="spacingAndGlyphs" text-anchor="end" font-family="Helvetica,Arial,sans-serif" stroke="none" fill="#000" dominant-baseline="central">SDA</text>
+<text x="209.28" y="285.51" font-size="12.48" textLength="24.27" lengthAdjust="spacingAndGlyphs" text-anchor="end" font-family="Helvetica,Arial,sans-serif" stroke="none" fill="#000" dominant-baseline="central">SCL</text>
+<text x="117.6" y="241.83" font-size="12.48" textLength="19.77" lengthAdjust="spacingAndGlyphs" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" stroke="none" fill="#000" dominant-baseline="central">IN+</text>
+<text x="165.6" y="241.83" font-size="12.48" textLength="19.77" lengthAdjust="spacingAndGlyphs" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" stroke="none" fill="#000" dominant-baseline="central">IN−</text>
+<text x="177.6" y="377.19" font-size="12.48" textLength="15.26" lengthAdjust="spacingAndGlyphs" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" stroke="none" fill="#000" dominant-baseline="central">A0</text>
+<text x="141.6" y="377.19" font-size="12.48" textLength="15.26" lengthAdjust="spacingAndGlyphs" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" stroke="none" fill="#000" dominant-baseline="central">A1</text>
+<text x="105.6" y="377.19" font-size="12.48" textLength="27.73" lengthAdjust="spacingAndGlyphs" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" stroke="none" fill="#000" dominant-baseline="central">GND</text>
+<text x="163.24" y="9.61" font-size="12.48" textLength="183.03" lengthAdjust="spacingAndGlyphs" font-weight="bold" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" stroke="none" fill="#000" dominant-baseline="central">电流检测前端 U3 （INA219A）</text>
+<text x="163.24" y="470.07" font-size="12.48" textLength="232.33" lengthAdjust="spacingAndGlyphs" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" stroke="none" fill="#000" dominant-baseline="central">R13（0.02 Ω）串在 V3V3→V60 主干上；</text>
+<text x="163.24" y="484.42" font-size="12.48" textLength="185.14" lengthAdjust="spacingAndGlyphs" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" stroke="none" fill="#000" dominant-baseline="central">R14、R15（10 Ω）把两端分别经</text>
+<text x="163.24" y="498.77" font-size="12.48" textLength="258.0" lengthAdjust="spacingAndGlyphs" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" stroke="none" fill="#000" dominant-baseline="central">SENSE_P/SENSE_N 送入 IN+/IN−，C14 跨接</text>
+<text x="163.24" y="513.13" font-size="12.48" textLength="239.25" lengthAdjust="spacingAndGlyphs" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" stroke="none" fill="#000" dominant-baseline="central">IN+/IN−，与 10 Ω 构成 fc ≈ 80 kHz 差分低</text>
+<text x="163.24" y="527.48" font-size="12.48" textLength="253.84" lengthAdjust="spacingAndGlyphs" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" stroke="none" fill="#000" dominant-baseline="central">通；A0/A1 接地 → 地址 0x40，0.5 mA/LSB。</text>
+</g></svg>
