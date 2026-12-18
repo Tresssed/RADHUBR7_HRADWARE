@@ -59,7 +59,7 @@ APN = "cmnet"
 HTTP_URL = "https://seat.melichem.cn/api/v1/ingest"
 HTTP_SSL_CTX = 1             # EC200U SSL 上下文 ID（https:// 时自动启用）
 HTTP_TIMEOUT_S = 20          # AT+QHTTPPOST 输入与响应超时（秒）
-TELEMETRY_MS = 10000         # 遥测帧上报周期（毫秒，含 V60 功率采样）
+TELEMETRY_MS = 5000          # 遥测帧上报周期（毫秒，含温湿度/倾角/V60 功率/双雷达快照）
 
 MQTT_HOST = "43.110.22.69"
 MQTT_PORT = 1883
@@ -74,9 +74,13 @@ except ImportError:
     RADAR_HTTP_TOKEN = ""
     MQTT_PASS = ""
 
-# 24G 滞回判定参数
+# 24G / 60G 开发者采集默认参数
+RADAR24_FEATS = True         # 标准帧附带完整 66 维板端特征向量 f，便于开发调试与复现
+RADAR60_MOUNT = "side"       # 当前实物为竖直侧装（side），开机自动核对同步
+
+# 24G / 双雷达滞回判定参数
 PRESENT_ON = 0.65
 PRESENT_OFF = 0.35
 ON_FRAMES = 3
-OFF_MS = 30000
+OFF_MS = 15000
 HB_MS = 60000

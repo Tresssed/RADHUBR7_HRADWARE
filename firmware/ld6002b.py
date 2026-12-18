@@ -75,15 +75,26 @@ def hexs(data):
     return bytes(data).hex()
 
 
-def _xor(data):
-    x = 0
-    for b in data:
-        x ^= b
-    return x
+try:
+    import micropython
 
+    @micropython.viper
+    def _cks(data) -> int:
+        buf = ptr8(data)
+        n = int(len(data))
+        x = 0
+        for i in range(n):
+            x ^= buf[i]
+        return (~x) & 0xFF
+except Exception:
+    def _xor(data):
+        x = 0
+        for b in data:
+            x ^= b
+        return x
 
-def _cks(data):
-    return (~_xor(data)) & 0xFF
+    def _cks(data):
+        return (~_xor(data)) & 0xFF
 
 
 def u16be(value):
@@ -224,6 +235,9 @@ def decode_z(data):
 class Parser:
     """增量解析，容忍半帧、垃圾字节与帧间拼接。"""
 
+    MAX_LEN = 4096
+    MAX_BUF = 16384
+
     def __init__(self):
         self.buf = bytearray()
         self.bad = 0
@@ -232,42 +246,46 @@ class Parser:
         if data:
             self.buf.extend(data)
         out = []
-        while True:
-            idx = self.buf.find(b"\x01")
+        buf = self.buf
+        n = len(buf)
+        pos = 0
+        while pos < n:
+            idx = buf.find(b"\x01", pos)
             if idx < 0:
-                if len(self.buf) > 7:
-                    self.buf = bytearray(self.buf[-7:])
+                if n - pos > 7:
+                    pos = n - 7
                 break
-            if idx > 0:
-                self.buf = bytearray(self.buf[idx:])
-            if len(self.buf) < 8:
+            pos = idx
+            if n - pos < 8:
                 break
-            length = (self.buf[3] << 8) | self.buf[4]
-            if length > 1024:
+            head = bytes(buf[pos:pos + 7])
+            if _cks(head) != buf[pos + 7]:
                 self.bad += 1
-                self.buf = bytearray(self.buf[1:])
+                pos += 1
+                continue
+            length = (head[3] << 8) | head[4]
+            if length > self.MAX_LEN:
+                self.bad += 1
+                pos += 1
                 continue
             total = 8 + length + 1
-            if len(self.buf) < total:
+            if n - pos < total:
                 break
-            head = bytes(self.buf[:7])
-            if _cks(head) != self.buf[7]:
+            payload = bytes(buf[pos + 8:pos + 8 + length])
+            if _cks(payload) != buf[pos + 8 + length]:
                 self.bad += 1
-                self.buf = bytearray(self.buf[1:])
-                continue
-            payload = bytes(self.buf[8:8 + length])
-            if _cks(payload) != self.buf[8 + length]:
-                self.bad += 1
-                self.buf = bytearray(self.buf[1:])
+                pos += 1
                 continue
             out.append({
                 "id": (head[1] << 8) | head[2],
                 "type": (head[5] << 8) | head[6],
                 "data": payload,
-                "raw": bytes(self.buf[:total]),
+                "raw": bytes(buf[pos:pos + total]),
             })
-            self.buf = bytearray(self.buf[total:])
-        if len(self.buf) > 8192:
+            pos += total
+        if pos > 0:
+            self.buf = bytearray(buf[pos:])
+        if len(self.buf) > self.MAX_BUF:
             self.bad += 1
-            self.buf = bytearray(self.buf[-1024:])
+            self.buf = bytearray(self.buf[-2048:])
         return out

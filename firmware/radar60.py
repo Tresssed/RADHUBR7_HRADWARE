@@ -35,15 +35,19 @@ class Radar60:
     SPEED_CMD = {"slow": (P.CMD_SPEED_SLOW, 0), "mid": (P.CMD_SPEED_MID, 1),
                  "fast": (P.CMD_SPEED_FAST, 2)}
 
-    def __init__(self, port, dev, rid, log=None, cloud=True, target=True):
+    def __init__(self, port, dev, rid, log=None, cloud=True, target=True,
+                 mount=None, on_cloud=None, on_target=None):
         self.uart_id, self.tx, self.rx = port
         self.uart = self._open_uart()
         self.parser = P.Parser()
         self.dev = dev
         self.rid = rid
         self.log = log or (lambda obj: print(json.dumps(obj)))
+        self.on_cloud = on_cloud
+        self.on_target = on_target
         self.pc_on = bool(cloud)
         self.tg_on = bool(target)
+        self.desired_mount = str(mount).lower() if mount else None
         self.lp_on = False
         self.dump_cloud = False
         self.tf_id = 0
@@ -69,7 +73,7 @@ class Radar60:
         kw = {"baudrate": 115200, "bits": 8, "parity": None,
               "stop": 1, "tx": self.tx, "rx": self.rx}
         if self.uart_id != 0:
-            kw["rxbuf"] = 4096
+            kw["rxbuf"] = 8192
         return UART(self.uart_id, **kw)
 
     def _wake(self):
@@ -138,10 +142,12 @@ class Radar60:
             self._send_wait(P.cmd(P.CMD_CLOUD_ON, self._next_id()),
                             (P.MSG_CFG,), timeout=150)
 
-    def _pump(self):
+    def _pump(self, max_bytes=512):
         n = self.uart.any()
         if not n:
             return []
+        if max_bytes and n > max_bytes:
+            n = max_bytes
         data = self.uart.read(n)
         if not data:
             return []
@@ -163,6 +169,11 @@ class Radar60:
                 self.st["last_cloud"] = now
                 self.last_points = [[round(pt[0], 2), round(pt[1], 2),
                                      round(pt[2], 2)] for pt in pts[:24]]
+                if self.on_cloud is not None:
+                    try:
+                        self.on_cloud(pts, now)
+                    except Exception:
+                        pass
                 if self.dump_cloud and len(data) > 4:
                     self.dump_cloud = False
                     self._emit({"t": "raw60", "ty": "0A08",
@@ -180,6 +191,11 @@ class Radar60:
                     self.last_cm = int((x * x + y * y + z * z) ** 0.5 * 100)
                 else:
                     self.last_cm = 0
+                if self.on_target is not None:
+                    try:
+                        self.on_target(tgs, now)
+                    except Exception:
+                        pass
                 self._emit({"t": "t60", "ms": now, "n": len(tgs),
                             "tg": tgs, "dev": self.dev})
         elif kind == P.IND_AREA:
@@ -280,10 +296,18 @@ class Radar60:
         return acked
 
     def boot(self):
-        """唤醒、退出低功耗、开上报、读回配置；返回是否收到任一回执。"""
+        """唤醒、退出低功耗、开上报、读回配置（必要时同步默认安装方式）；返回是否收到任一回执。"""
         self._wake()
         self._rearm()
         acked = self._query_all()
+        if self.desired_mount in ("top", "side"):
+            want_code = 0 if self.desired_mount == "top" else 1
+            if self.cfg.get("mount") != want_code:
+                cmd_id = P.CMD_MOUNT_TOP if want_code == 0 else P.CMD_MOUNT_SIDE
+                self._send_wait(P.cmd(cmd_id, self._next_id()),
+                                (P.MSG_CFG, P.IND_MOUNT), timeout=350)
+                time.sleep_ms(120)
+                self._query_all()
         self._emit_cfg()
         return acked
 

@@ -27,6 +27,11 @@ from radar24 import RadarUnit
 from radar60 import Radar60
 from sensors import BoardSensors
 
+try:
+    import dual_model
+except ImportError:
+    dual_model = None
+
 
 def emit(obj):
     out.emit(obj)
@@ -77,7 +82,7 @@ class Console:
                 if line:
                     done.append(line)
                 break
-            elif ch != "\r":
+            elif ch != "\r" and ord(ch) >= 32:
                 self.buf += ch
                 if len(self.buf) > 4096:
                     self.buf = ""
@@ -99,6 +104,7 @@ def _board_info(uart_mode, sens, up):
         "pwr_on": sens.pwr_enabled,
         "uplink": up is not None,
         "uplink_mode": getattr(config, "UPLINK_MODE", "http"),
+        "dual_model": dual_model.MODEL_NAME if dual_model is not None else None,
     }
 
 
@@ -137,12 +143,11 @@ def _build_telemetry_snapshot(sens, u24, u60, now):
         "r24_bad": u24.parser.bad,
         "r60_frames": u60.st["frames"],
         "r60_bad": u60.parser.bad,
+        "i2c": list(sens.devs),
+        "temp_c": sens.temp if (sens.aht_ok and sens.temp is not None) else None,
+        "rh": sens.rh if (sens.aht_ok and sens.rh is not None) else None,
+        "tilt_deg": sens.last_tilt if (sens.lis_ok and sens.last_tilt is not None) else None,
     }
-    if sens.aht_ok and sens.temp is not None:
-        stats["temp_c"] = sens.temp
-        stats["rh"] = sens.rh
-    if sens.lis_ok and sens.last_tilt is not None:
-        stats["tilt_deg"] = sens.last_tilt
 
     snap = {
         "caps": caps,
@@ -232,15 +237,30 @@ def main():
             if ev["ev"] in ("present", "absent"):
                 up.offer(unit.dev, ev)
 
+    df = dual_model.DualFeats() if dual_model is not None else None
+
+    def score_dual(gates, cm, now_ms):
+        if df is None:
+            return None
+        df.push24(gates, cm, now_ms)
+        if not df.ready() or not df.has_60g(now_ms):
+            return None
+        return dual_model.prob(df.feats(now_ms))
+
     u24 = RadarUnit(config.RADAR24_PORT, config.DEV24, 0,
                     on_event=on_event24,
                     present_on=config.PRESENT_ON,
                     present_off=config.PRESENT_OFF,
                     on_frames=config.ON_FRAMES,
                     off_ms=config.OFF_MS,
-                    log=emit)
+                    log=emit,
+                    dual_score=score_dual if df is not None else None)
+    u24.want_feats = bool(getattr(config, "RADAR24_FEATS", False))
     u60 = Radar60(config.RADAR60_PORT, config.DEV60, 1, log=emit,
-                  cloud=True, target=True)
+                  cloud=True, target=True,
+                  mount=getattr(config, "RADAR60_MOUNT", None),
+                  on_cloud=(df.push60_cloud if df is not None else None),
+                  on_target=(df.push60_target if df is not None else None))
 
     u24.boot()
     u60.boot()
@@ -274,7 +294,11 @@ def main():
 
     console = Console()
     last60 = None
+    cand60 = None
+    cand60_ms = 0
     last_tele_feed = 0
+    last_pushed_tilt = None
+    last_tilt_push_ms = 0
 
     while True:
         try:
@@ -285,28 +309,61 @@ def main():
             for line in console.lines():
                 run_command(line, u24, u60, sens, up, uart_mode)
 
-            # 60G 存在态独立上报到 radar-02（兼容 seat 后端）
-            if u60.st["pres"] > 0:
-                state60 = "present" if any(u60.area) else "absent"
-                if state60 != last60:
-                    last60 = state60
-                    if up is not None:
-                        up.status(config.DEV60, None, u60.last_cm, state60)
-                        up.offer(config.DEV60,
-                                 {"ev": state60, "p": None,
-                                  "cm": u60.last_cm})
+            now_ms = time.ticks_ms()
 
-            # 定期向 4G 上行线程更新节点遥测快照（仅内存字典，无阻塞）
+            # 60G 存在态带防抖上报到 radar-02（入座持续 3 s / 离座持续 10 s，避免晃动设备刷爆 4G 队列）
+            if u60.st["pres"] > 0 or u60.st["target"] > 0:
+                seat60 = df.seat_present(now_ms) if df is not None else None
+                if seat60 is not None:
+                    raw60 = "present" if seat60 else "absent"
+                else:
+                    raw60 = "present" if any(u60.area) else "absent"
+                if last60 is None:
+                    last60 = raw60
+                    cand60 = None
+                    if up is not None:
+                        up.status(config.DEV60, None, u60.last_cm, last60)
+                        up.offer(config.DEV60,
+                                 {"ev": last60, "p": None, "cm": u60.last_cm})
+                elif raw60 != last60:
+                    if cand60 != raw60:
+                        cand60 = raw60
+                        cand60_ms = now_ms
+                    need_ms = 3000 if raw60 == "present" else 10000
+                    if time.ticks_diff(now_ms, cand60_ms) >= need_ms:
+                        last60 = raw60
+                        cand60 = None
+                        if up is not None:
+                            up.status(config.DEV60, None, u60.last_cm, last60)
+                            up.offer(config.DEV60,
+                                     {"ev": last60, "p": None,
+                                      "cm": u60.last_cm})
+                else:
+                    cand60 = None
+
+            # 定期向 4G 上行线程更新节点遥测快照（1 s 刷新，无阻塞）；倾角突变 >=6° 立即加急推送
             if up is not None:
-                now_ms = time.ticks_ms()
-                if (last_tele_feed == 0 or
-                        time.ticks_diff(now_ms, last_tele_feed) >= 2000):
+                tilt_now = sens.last_tilt
+                tilt_jump = (
+                    tilt_now is not None and
+                    last_pushed_tilt is not None and
+                    abs(tilt_now - last_pushed_tilt) >= 6.0 and
+                    time.ticks_diff(now_ms, last_tilt_push_ms) >= 2500
+                )
+                if (tilt_jump or last_tele_feed == 0 or
+                        time.ticks_diff(now_ms, last_tele_feed) >= 1000):
                     last_tele_feed = now_ms
                     up.update_telemetry(
                         _build_telemetry_snapshot(sens, u24, u60, now_ms)
                     )
+                    if tilt_now is not None and last_pushed_tilt is None:
+                        last_pushed_tilt = tilt_now
+                    if tilt_jump:
+                        last_pushed_tilt = tilt_now
+                        last_tilt_push_ms = now_ms
+                        up.force_telemetry(include_meta=False)
 
-            time.sleep_ms(5)
+            time.sleep_ms(2)
         except Exception as exc:
             emit({"t": "err", "where": "loop", "msg": repr(exc)})
             time.sleep_ms(200)

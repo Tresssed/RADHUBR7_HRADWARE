@@ -1,6 +1,7 @@
 """PC 侧双雷达融合显示引擎（不影响板端 MQTT 独立上报 radar-01 / radar-02）。"""
 
 MODES = (
+    ("board_dual", "板端双雷达 ML"),
     ("independent", "各自独立"),
     ("assist", "24G 初筛 / 60G 确认"),
     ("or", "任一有人 (OR)"),
@@ -11,14 +12,14 @@ MODES = (
 
 
 class FusionEngine:
-    def __init__(self, mode="independent"):
-        self.mode = mode if any(m == mode for m, _ in MODES) else "independent"
+    def __init__(self, mode="board_dual"):
+        self.mode = mode if any(m == mode for m, _ in MODES) else "board_dual"
 
     def set_mode(self, mode):
         if any(m == mode for m, _ in MODES):
             self.mode = mode
 
-    def evaluate(self, occ24, occ60):
+    def evaluate(self, occ24, occ60, p_dual=None, p24=None, src=None):
         """occ24 / occ60 为 bool 或 None（无数据）。
 
         返回 (state_str, present_bool_or_None, detail_str)：
@@ -27,6 +28,23 @@ class FusionEngine:
         m = self.mode
         s24 = "有" if occ24 is True else ("无" if occ24 is False else "-")
         s60 = "有" if occ60 is True else ("无" if occ60 is False else "-")
+
+        if m == "board_dual":
+            if p_dual is not None and src == "dual":
+                sub24 = f" · 旧24G {p24:.2f}" if p24 is not None else ""
+                if p_dual >= 0.65:
+                    return "present", True, f"板端 GBDT p={p_dual:.3f}{sub24}"
+                if p_dual < 0.35:
+                    return "absent", False, f"板端 GBDT p={p_dual:.3f}{sub24}"
+                return "suspect", None, f"板端 GBDT p={p_dual:.3f}{sub24}"
+            if p_dual is not None:
+                tag = "降级24G" if src == "24g" else "板端"
+                if p_dual >= 0.65:
+                    return "present", True, f"{tag} p={p_dual:.3f}"
+                if p_dual < 0.35:
+                    return "absent", False, f"{tag} p={p_dual:.3f}"
+                return "suspect", None, f"{tag} p={p_dual:.3f}"
+            m = "independent"
 
         if m == "independent":
             if occ24 is None and occ60 is None:

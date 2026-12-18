@@ -55,6 +55,7 @@ class BoardSensors:
 
         now = time.ticks_ms()
         self._last_sample = now
+        self._last_tilt_sample = now
         self._last_pwr_emit = now
         self._last_env_emit = time.ticks_add(now, -self.env_interval_ms + 400)
         self._last_reprobe = now
@@ -243,6 +244,13 @@ class BoardSensors:
         if self._aht_pending:
             self._poll_aht(now)
 
+        # 高频刷新倾角（每 500 ms 读一次 LIS2DH12，耗时 <1 ms），用于姿态突变即时上云
+        if self.lis_ok and time.ticks_diff(now, self._last_tilt_sample) >= 500:
+            self._last_tilt_sample = now
+            acc_fast = self._read_lis()
+            if acc_fast is not None:
+                self.last_tilt = acc_fast[3]
+
         if self.pwr_enabled and time.ticks_diff(now, self._last_pwr_emit) >= self.pwr_interval_ms:
             self._last_pwr_emit = now
             obj = {
@@ -276,7 +284,7 @@ class BoardSensors:
         if time.ticks_diff(now, self._last_env_emit) >= self.env_interval_ms:
             self._last_env_emit = now
             if (not (self.ina_ok and self.aht_ok and self.lis_ok) and
-                    time.ticks_diff(now, self._last_reprobe) >= 10000):
+                    time.ticks_diff(now, self._last_reprobe) >= 3000):
                 self._last_reprobe = now
                 self.scan_and_init()
             acc = self._read_lis()

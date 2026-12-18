@@ -10,6 +10,7 @@ import csv
 import json
 import math
 import os
+import threading
 import time
 
 try:
@@ -178,7 +179,7 @@ class NoteStore:
 
 
 class DualSession:
-    """同时写 raw.jsonl（双雷达+传感器全量）与 raw.csv（24G 训练兼容）。"""
+    """同时写 raw.jsonl（双雷达+传感器全量）与 raw.csv（24G 训练兼容），线程安全。"""
 
     def __init__(self, root, record=True, marks_path=None, notes_path=None):
         self.dir = root
@@ -190,7 +191,10 @@ class DualSession:
         self.recording = bool(record)
         self.count = 0
         self.frames24 = 0
+        self.counts_by_type = {}
+        self.rx_stats = {}
         self.opened_at = time.strftime("%Y-%m-%dT%H:%M:%S")
+        self._lock = threading.Lock()
         self._jfh = None
         self._cfh = None
         self._cw = None
@@ -201,32 +205,48 @@ class DualSession:
             self._cw.writerow(RAW_HEADER)
             self._cfh.flush()
 
+    def update_rx_stats(self, stats):
+        with self._lock:
+            self.rx_stats = {
+                k: stats[k] for k in ("rx_count", "seq_gaps", "parse_errors", "buf_overflows", "ui_drops")
+                if k in stats
+            }
+
     def write(self, ts, ev):
         if not self.recording:
             return
         ts = int(ts)
-        if self._jfh is not None:
-            self._jfh.write(json.dumps({"ts": ts, "ev": ev},
-                                       ensure_ascii=False, separators=(",", ":")) + "\n")
-            self.count += 1
-            if self.count % 100 == 0:
-                self._jfh.flush()
-        if ev.get("t") == "d" and self._cw is not None:
-            gates = ev.get("g") or []
-            if len(gates) >= GATES:
-                p = ev.get("p")
-                feats = ev.get("f")
-                row = [ts, int(ev.get("st", 0)), int(ev.get("cm", 0))]
-                row += [int(gates[i]) for i in range(GATES)]
-                row.append("" if p is None else "%.4f" % float(p))
-                if feats:
-                    row += ["%.4f" % float(v) for v in feats]
-                else:
-                    row += [""] * (2 * GATES)
-                self._cw.writerow(row)
-                self.frames24 += 1
-                if self.frames24 % 50 == 0:
-                    self._cfh.flush()
+        with self._lock:
+            if not self.recording:
+                return
+            if self._jfh is not None:
+                self._jfh.write(json.dumps({"ts": ts, "ev": ev},
+                                           ensure_ascii=False, separators=(",", ":")) + "\n")
+                self.count += 1
+                et = str(ev.get("t", "?"))
+                self.counts_by_type[et] = self.counts_by_type.get(et, 0) + 1
+                if self.count % 100 == 0:
+                    self._jfh.flush()
+            if ev.get("t") == "d" and self._cw is not None:
+                gates = ev.get("g") or []
+                if len(gates) >= GATES:
+                    p = ev.get("p")
+                    feats = ev.get("f")
+                    row = [ts, int(ev.get("st", 0)), int(ev.get("cm", 0))]
+                    row += [int(gates[i]) for i in range(GATES)]
+                    row.append("" if p is None else "%.4f" % float(p))
+                    # raw.csv 固定 32 列特征槽（与 RAW_HEADER 对齐）；完整 66 维 f 保存在 raw.jsonl
+                    if feats:
+                        f_vals = ["%.4f" % float(v) for v in feats[:2 * GATES]]
+                        if len(f_vals) < 2 * GATES:
+                            f_vals += [""] * (2 * GATES - len(f_vals))
+                        row += f_vals
+                    else:
+                        row += [""] * (2 * GATES)
+                    self._cw.writerow(row)
+                    self.frames24 += 1
+                    if self.frames24 % 50 == 0:
+                        self._cfh.flush()
 
     def save_baseline(self, buf):
         """buf: list of 16-gate raw energy lists."""
@@ -254,24 +274,28 @@ class DualSession:
         return path, data
 
     def flush(self):
-        for fh in (self._jfh, self._cfh):
-            try:
-                if fh is not None:
-                    fh.flush()
-            except Exception:
-                pass
+        with self._lock:
+            for fh in (self._jfh, self._cfh):
+                try:
+                    if fh is not None:
+                        fh.flush()
+                except Exception:
+                    pass
 
     def close(self):
-        self.flush()
-        for fh in (self._jfh, self._cfh):
-            try:
-                if fh is not None:
-                    fh.close()
-            except Exception:
-                pass
-        self._jfh = None
-        self._cfh = None
-        self._cw = None
+        with self._lock:
+            for fh in (self._jfh, self._cfh):
+                try:
+                    if fh is not None:
+                        fh.flush()
+                        fh.close()
+                except Exception:
+                    pass
+            self._jfh = None
+            self._cfh = None
+            self._cw = None
+            counts = dict(self.counts_by_type)
+            rx_stats = dict(self.rx_stats)
         if self.count > 0 or self.frames24 > 0 or self.marks.marks or self.notes.notes:
             try:
                 with open(os.path.join(self.dir, "meta.json"), "w",
@@ -282,6 +306,8 @@ class DualSession:
                         "closed": time.strftime("%Y-%m-%dT%H:%M:%S"),
                         "events": self.count,
                         "frames24": self.frames24,
+                        "counts_by_type": counts,
+                        "rx_stats": rx_stats,
                         "marks": len(self.marks.marks),
                         "notes": len(self.notes.notes),
                     }, fh, ensure_ascii=False, indent=2)

@@ -158,11 +158,19 @@ def _make_dot(color="#6e7681", tip=""):
 
 
 def _set_dot(lbl, state):
+    prev = getattr(lbl, "_last_dot_state", "__unset__")
+    if state is prev:
+        return
+    lbl._last_dot_state = state
     col = "#3fb950" if state is True else ("#484f58" if state is False else "#6e7681")
     lbl.setStyleSheet(f"background:{col}; border-radius:4px; border:none;")
 
 
 def _set_pill_style(fr, bg, border):
+    key = (bg, border)
+    if getattr(fr, "_last_pill_style", None) == key:
+        return
+    fr._last_pill_style = key
     fr.setStyleSheet(f"#pill {{ background:{bg}; border:1px solid {border}; border-radius:12px; }}")
 
 
@@ -370,12 +378,14 @@ class DualStudio(QtWidgets.QMainWindow):
         super().__init__()
         self.args = args
         self.setWindowTitle("RADARHUB_R7 双雷达上位机")
-        self.q = queue.Queue(maxsize=4096)
+        self.q = queue.Queue(maxsize=16384)
         self.stop_evt = threading.Event()
         self.reader = None
         self.sim = Simulator() if args.sim else None
+        self._session_lock = threading.Lock()
         self.session = None
-        self.fusion = fusion_mod.FusionEngine("only60" if args.only60 else "independent")
+        self._last_rx_alert = (0, 0, 0)
+        self.fusion = fusion_mod.FusionEngine("only60" if args.only60 else "board_dual")
         self.model = None
         self.cam_thread = None
         self.cam_stop = None
@@ -389,7 +399,10 @@ class DualStudio(QtWidgets.QMainWindow):
 
         self.st24 = None
         self.cm24 = 0
+        self.p_board_val = None
+        self.p_src = None
         self.p24_val = None
+        self.board_model_name = None
         self.gates24 = [0] * GATES
         self.plocal = None
         self.pres24_pin = None
@@ -420,7 +433,13 @@ class DualStudio(QtWidgets.QMainWindow):
         self.show_ring24 = True
         self.show_fov = True
         self._ui_dirty_60 = False
+        self._ui_dirty_24 = False
         self._ui_dirty_prob = False
+        self._zones_dirty = [True, True, True, True]
+        self._last_draw_60 = 0.0
+        self._last_draw_24 = 0.0
+        self._last_draw_prob = 0.0
+        self._last_fus_col = None
 
         self.replay_rows = []
         self.replay_idx = 0
@@ -576,6 +595,7 @@ class DualStudio(QtWidgets.QMainWindow):
         self.view_tabs.addTab(self.pw_side, "侧视 x-z")
 
         self.view_tabs.addTab(self._build_overview_tab(), "双雷达总览")
+        self.view_tabs.currentChanged.connect(self._on_view_tab_changed)
         left_sp.addWidget(self.view_tabs)
 
         self.charts24 = self._build_charts24()
@@ -732,7 +752,7 @@ class DualStudio(QtWidgets.QMainWindow):
 
         self.pw_prob = pg.PlotWidget(axisItems={"bottom": TimeAxis(orientation="bottom")})
         self.pw_prob.setBackground("#0f141a")
-        self.pw_prob.setTitle("24G 有人概率（近 120 s）  — 板端   -- 本地模型", color="#c9d1d9", size="9.5pt")
+        self.pw_prob.setTitle("板端融合概率（近 120 s）  ━ 双雷达融合   ··· 旧24G   -- 本地模型", color="#c9d1d9", size="9.5pt")
         self.pw_prob.setLabel("left", "P", color="#9fb0c3")
         self.pw_prob.showGrid(x=True, y=True, alpha=0.2)
         self.pw_prob.setYRange(-0.04, 1.05, padding=0.0)
@@ -742,7 +762,8 @@ class DualStudio(QtWidgets.QMainWindow):
             self.pw_prob.getAxis(ax).setPen("#2a3442")
         self.pw_prob.addItem(pg.InfiniteLine(pos=0.65, angle=0, pen=pg.mkPen(color=(248, 81, 73, 150), width=1.0, style=DashLine)))
         self.pw_prob.addItem(pg.InfiniteLine(pos=0.35, angle=0, pen=pg.mkPen(color=(63, 185, 80, 150), width=1.0, style=DashLine)))
-        self.curve_pb = self.pw_prob.plot([], [], pen=pg.mkPen("#38bdf8", width=1.8))
+        self.curve_pb = self.pw_prob.plot([], [], pen=pg.mkPen("#38bdf8", width=2.2))
+        self.curve_p24 = self.pw_prob.plot([], [], pen=pg.mkPen("#f59e0b", width=1.4, style=DotLine))
         self.curve_pl = self.pw_prob.plot([], [], pen=pg.mkPen("#a78bfa", width=1.5, style=DashLine))
         vl.addWidget(self.pw_prob, 1)
         return w
@@ -1195,13 +1216,25 @@ class DualStudio(QtWidgets.QMainWindow):
         else:
             self._connect_serial()
 
+    def _record_from_reader(self, ts_ms, ev):
+        """串口读取线程直写落盘，完全不受 Qt UI 队列拥塞影响，确保零丢帧。"""
+        with self._session_lock:
+            sess = self.session
+            replay = self.replay_mode
+        if sess is not None and not replay:
+            sess.write(ts_ms, ev)
+
     def _connect_serial(self):
         port = self.cmb_port.currentData() or self.cmb_port.currentText().strip() or serial_link.pick_port()
         if not port:
             self._log("未找到可用串口")
             return
         self.stop_evt.clear()
-        self.reader = serial_link.Reader(port, self.args.baud, self.q, self.stop_evt)
+        self._last_rx_alert = (0, 0, 0)
+        self.reader = serial_link.Reader(
+            port, self.args.baud, self.q, self.stop_evt,
+            on_raw_event=self._record_from_reader,
+        )
         self.reader.start()
         self.btn_conn.setText("断开")
         self.btn_conn.setProperty("accent", "danger")
@@ -1241,7 +1274,7 @@ class DualStudio(QtWidgets.QMainWindow):
     def _tick_poll(self):
         if self.replay_mode and not self.replay_paused and not self._slider_drag and self.replay_rows:
             self._step_replay()
-        for _ in range(256):
+        for _ in range(1024):
             try:
                 ev = self.q.get_nowait()
             except queue.Empty:
@@ -1250,12 +1283,24 @@ class DualStudio(QtWidgets.QMainWindow):
             if t == "_open":
                 self.connected = True
                 self._log(f"串口已打开 {ev.get('port')} @ {ev.get('baud')}")
+                if self.reader is not None:
+                    self.reader.send({"c": "sys", "cmd": "info"})
             elif t == "_link":
                 self.connected = False
                 self._log(f"串口等待重连：{ev.get('msg')}")
             elif t == "_closed":
                 self.connected = False
                 self._log(f"串口已关闭 {ev.get('port')}")
+            elif t == "_rx_stats":
+                if self.session is not None:
+                    self.session.update_rx_stats(ev)
+                sig = (ev.get("seq_gaps", 0), ev.get("parse_errors", 0), ev.get("buf_overflows", 0))
+                if ev.get("alert") and sig != self._last_rx_alert:
+                    self._last_rx_alert = sig
+                    self._log(
+                        f"⚠ 串口完整性告警：seq_gaps={sig[0]} parse_err={sig[1]} "
+                        f"overflow={sig[2]} ui_drops={ev.get('ui_drops', 0)}"
+                    )
             elif t == "cam":
                 if ev.get("ok"):
                     self.lbl_cam.setText("已抓拍 " + os.path.basename(ev.get("path", "")))
@@ -1263,13 +1308,23 @@ class DualStudio(QtWidgets.QMainWindow):
                     self.lbl_cam.setText("摄像头：" + str(ev.get("msg", "错误")))
                     self._log("CAM: " + str(ev.get("msg")))
             else:
-                self._on_event(ev, int(time.time() * 1000))
+                rx_ts = ev.pop("_rx_ts", None)
+                already_recorded = bool(ev.pop("_recorded", False))
+                self._on_event(ev, rx_ts if rx_ts is not None else int(time.time() * 1000),
+                               record=not already_recorded)
 
-        if self._ui_dirty_60:
+        now_m = time.monotonic()
+        if self._ui_dirty_60 and (now_m - self._last_draw_60) >= 0.065:
             self._ui_dirty_60 = False
+            self._last_draw_60 = now_m
             self._redraw_60()
-        if self._ui_dirty_prob:
+        if self._ui_dirty_24 and (now_m - self._last_draw_24) >= 0.10:
+            self._ui_dirty_24 = False
+            self._last_draw_24 = now_m
+            self._redraw_24()
+        if self._ui_dirty_prob and (now_m - self._last_draw_prob) >= 0.125:
             self._ui_dirty_prob = False
+            self._last_draw_prob = now_m
             self._redraw_prob()
 
 
@@ -1288,13 +1343,33 @@ class DualStudio(QtWidgets.QMainWindow):
             gates = ev.get("g") or []
             if len(gates) >= GATES:
                 self.gates24 = [int(gates[i]) for i in range(GATES)]
-                self.bars24.setOpts(height=self.gates24)
-                self._autoscale(max(self.gates24))
+                self._ui_dirty_24 = True
                 if self.baseline_buf is not None:
                     self.baseline_buf.append(list(self.gates24))
                     self.btn_base.setText(f"停止底噪 ({len(self.baseline_buf)}帧)")
             p_b = ev.get("p")
-            self.p24_val = float(p_b) if p_b is not None else None
+            src = ev.get("src")
+            p24_raw = ev.get("p24")
+            self.p_board_val = float(p_b) if p_b is not None else None
+            if src is not None:
+                if src != self.p_src:
+                    self.p_src = src
+                    if src == "dual":
+                        self.pw_prob.setTitle(
+                            "双雷达 GBDT 融合概率（近 120 s）  ━ 双雷达融合   ··· 旧24G   -- 本地模型",
+                            color="#c9d1d9", size="9.5pt",
+                        )
+                    else:
+                        self.pw_prob.setTitle(
+                            "24G 有人概率（近 120 s）  ━ 板端24G   -- 本地模型",
+                            color="#c9d1d9", size="9.5pt",
+                        )
+            if p24_raw is not None:
+                self.p24_val = float(p24_raw)
+            elif src != "dual":
+                self.p24_val = self.p_board_val
+            else:
+                self.p24_val = None
             if self.model is not None and len(gates) >= GATES:
                 try:
                     self.plocal = self.model.push(self.gates24, self.last_ts)
@@ -1304,18 +1379,19 @@ class DualStudio(QtWidgets.QMainWindow):
                     self.plocal = None
             else:
                 self.plocal = None
-            self._update_dist24_line()
-            self.prob_hist.append((self.last_ts / 1000.0, self.p24_val, self.plocal))
+            p24_plot = float(p24_raw) if p24_raw is not None else None
+            self.prob_hist.append((self.last_ts / 1000.0, self.p_board_val, p24_plot, self.plocal))
             cutoff = self.last_ts / 1000.0 - HISTORY_S - 4.0
             while self.prob_hist and self.prob_hist[0][0] < cutoff:
                 self.prob_hist.popleft()
             self._ui_dirty_prob = True
+            self._ui_dirty_24 = True
             self._ui_dirty_60 = True
             self.fps_times.append(time.monotonic())
         elif t == "s":
             self.st24 = int(ev.get("st", 0))
             self.cm24 = int(ev.get("cm", 0))
-            self._update_dist24_line()
+            self._ui_dirty_24 = True
             self._ui_dirty_60 = True
             self.fps_times.append(time.monotonic())
         elif t == "p60":
@@ -1335,6 +1411,7 @@ class DualStudio(QtWidgets.QMainWindow):
             if "noise" in ev and ev["noise"] is not None:
                 self.noise60 = (fit_boxes(ev["noise"]) + [[0.0] * 6] * 4)[:4]
             self._load_zone_editor()
+            self._zones_dirty = [True, True, True, True]
             self._ui_dirty_60 = True
         elif t == "cfg60":
             self._apply_cfg60(ev)
@@ -1360,8 +1437,9 @@ class DualStudio(QtWidgets.QMainWindow):
                     self.card_i60.set_value(f"{iavg:.0f} mA", f"peak {imax:.0f} mA", "#d29922")
                 self.card_vlow.set_value(str(self.vlow_total), f"本窗 {vlow} · n={ev.get('n', 0)}",
                                          "#f85149" if self.vlow_total else "#3fb950")
-                self.spark_hw.add(vmin, vavg, vmax, iavg, imax)
-                self.spark_ov.add(vmin, vavg, vmax, iavg, imax)
+                n_samp = ev.get("n")
+                self.spark_hw.add(vmin, vavg, vmax, iavg, imax, n=n_samp)
+                self.spark_ov.add(vmin, vavg, vmax, iavg, imax, n=n_samp)
                 self.last_pwr_txt = f"V60 {vavg:.2f}V" + (f" {iavg:.0f}mA" if iavg is not None else "")
             self._refresh_gpio_card()
         elif t == "env":
@@ -1395,7 +1473,8 @@ class DualStudio(QtWidgets.QMainWindow):
                 sub = (f"RSSI {rssi if rssi is not None else '--'} · {net} {band}\n"
                        f"已发 {ev.get('sent', 0)} · 队列 {ev.get('q', 0)} · 失败 {ev.get('fail', 0)}"
                        + (f" · err:{ev['err']}" if ev.get("err") else ""))
-                self.card_cell.set_value("MQTT 在线" if up else "MQTT 离线", sub,
+                mode_lbl = str(ev.get("mode") or "MQTT").upper()
+                self.card_cell.set_value(f"{mode_lbl} 在线" if up else f"{mode_lbl} 离线", sub,
                                          "#3fb950" if up else "#d29922")
                 self.last_cell_txt = f"4G {'在线' if up else '离线'}" + (f"({rssi})" if rssi is not None else "")
             else:
@@ -1409,7 +1488,10 @@ class DualStudio(QtWidgets.QMainWindow):
             if "i2c" in ev:
                 self._log(f"I2C 扫描：{ev['i2c']}")
             elif "info" in ev:
-                self._log("SYS " + json.dumps(ev["info"], ensure_ascii=False))
+                info = ev["info"] or {}
+                if info.get("dual_model"):
+                    self.board_model_name = str(info["dual_model"])
+                self._log("SYS " + json.dumps(info, ensure_ascii=False))
         elif t in ("ctl", "ctl60", "warn", "err", "pong", "raw60", "ack"):
             if t == "ack":
                 return
@@ -1476,6 +1558,7 @@ class DualStudio(QtWidgets.QMainWindow):
         if ev.get("noise") is not None:
             self.noise60 = (fit_boxes(ev["noise"]) + [[0.0] * 6] * 4)[:4]
         self._load_zone_editor()
+        self._zones_dirty = [True, True, True, True]
         self._ui_dirty_60 = True
         sm = ("低", "中", "高")[ev["sens"]] if ev.get("sens") in (0, 1, 2) else "?"
         sp = ("慢", "中", "快")[ev["speed"]] if ev.get("speed") in (0, 1, 2) else "?"
@@ -1525,25 +1608,34 @@ class DualStudio(QtWidgets.QMainWindow):
         s60 = "高(1)" if self.pres60_pin is True else ("低(0)" if self.pres60_pin is False else "-")
         self.card_gpio.set_value(f"{s24} / {s60}", "PRES24 / PRES60")
 
-    def _redraw_60(self):
-        dist_m = self.cm24 / 100.0 if (self.cm24 and self.cm24 > 0) else None
-        self.view_3d.set_data(
-            cloud=self.cloud60, targets=self.targets60, det=self.det60, noise=self.noise60,
-            dist24_m=dist_m, show_ring24=self.show_ring24, show_fov=self.show_fov,
-        )
-        cx = [p[0] for p in self.cloud60 if len(p) >= 3]
-        cy = [p[1] for p in self.cloud60 if len(p) >= 3]
-        cz = [p[2] for p in self.cloud60 if len(p) >= 3]
-        tx = [p[0] for p in self.targets60 if len(p) >= 3]
-        ty = [p[1] for p in self.targets60 if len(p) >= 3]
-        tz = [p[2] for p in self.targets60 if len(p) >= 3]
+    def _on_view_tab_changed(self, _idx):
+        self._ui_dirty_60 = False
+        self._last_draw_60 = time.monotonic()
+        self._redraw_60()
+        if _idx == 3:
+            self._refresh_overview_info()
 
-        rx, ry = [], []
-        if self.show_ring24 and dist_m and 0.1 < dist_m <= 8.5:
-            for deg in range(-60, 61, 4):
-                rad = math.radians(deg)
-                rx.append(dist_m * math.sin(rad))
-                ry.append(dist_m * math.cos(rad))
+    def _redraw_24(self):
+        if not self.charts24.isVisible():
+            return
+        if self.gates24:
+            self.bars24.setOpts(height=self.gates24)
+            self._autoscale(max(self.gates24))
+        self._update_dist24_line()
+
+    def _redraw_60(self):
+        tab = self.view_tabs.currentIndex()
+        dist_m = self.cm24 / 100.0 if (self.cm24 and self.cm24 > 0) else None
+        if tab == 0:
+            self.view_3d.set_data(
+                cloud=self.cloud60, targets=self.targets60, det=self.det60, noise=self.noise60,
+                dist24_m=dist_m, show_ring24=self.show_ring24, show_fov=self.show_fov,
+            )
+            self._zones_dirty[0] = False
+            return
+
+        cx = [p[0] for p in self.cloud60 if len(p) >= 3]
+        tx = [p[0] for p in self.targets60 if len(p) >= 3]
 
         def _rect(b, ix1, ix2, iy1, iy2):
             if abs(b[ix2] - b[ix1]) < 1e-3 and abs(b[iy2] - b[iy1]) < 1e-3:
@@ -1551,33 +1643,51 @@ class DualStudio(QtWidgets.QMainWindow):
             x1, x2, y1, y2 = b[ix1], b[ix2], b[iy1], b[iy2]
             return [x1, x2, x2, x1, x1], [y1, y1, y2, y2, y1]
 
-        for bundle in (self.xy_top, self.xy_ov):
-            for it in bundle["fov"]:
-                it.setVisible(self.show_fov)
+        if tab in (1, 3):
+            bundle = self.xy_top if tab == 1 else self.xy_ov
+            cy = [p[1] for p in self.cloud60 if len(p) >= 3]
+            ty = [p[1] for p in self.targets60 if len(p) >= 3]
+            if self._zones_dirty[tab]:
+                for it in bundle["fov"]:
+                    it.setVisible(self.show_fov)
+                for i in range(4):
+                    bundle["det"][i].setData(*_rect(self.det60[i], 0, 1, 2, 3))
+                    bundle["noise"][i].setData(*_rect(self.noise60[i], 0, 1, 2, 3))
+                self._zones_dirty[tab] = False
+            rx, ry = [], []
+            if self.show_ring24 and dist_m and 0.1 < dist_m <= 8.5:
+                for deg in range(-60, 61, 6):
+                    rad = math.radians(deg)
+                    rx.append(dist_m * math.sin(rad))
+                    ry.append(dist_m * math.cos(rad))
             bundle["ring"].setData(rx, ry)
-            for i in range(4):
-                bundle["det"][i].setData(*_rect(self.det60[i], 0, 1, 2, 3))
-                bundle["noise"][i].setData(*_rect(self.noise60[i], 0, 1, 2, 3))
             bundle["cloud"].setData(cx, cy)
             bundle["targets"].setData(tx, ty)
-
-        for i in range(4):
-            self.side_det[i].setData(*_rect(self.det60[i], 0, 1, 4, 5))
-            self.side_noise[i].setData(*_rect(self.noise60[i], 0, 1, 4, 5))
-        if self.zrange60 is not None:
-            self.side_zmin.setPos(self.zrange60[0]); self.side_zmin.setVisible(True)
-            self.side_zmax.setPos(self.zrange60[1]); self.side_zmax.setVisible(True)
-        self.side_cloud.setData(cx, cz)
-        self.side_targets.setData(tx, tz)
+        elif tab == 2:
+            cz = [p[2] for p in self.cloud60 if len(p) >= 3]
+            tz = [p[2] for p in self.targets60 if len(p) >= 3]
+            if self._zones_dirty[2]:
+                for i in range(4):
+                    self.side_det[i].setData(*_rect(self.det60[i], 0, 1, 4, 5))
+                    self.side_noise[i].setData(*_rect(self.noise60[i], 0, 1, 4, 5))
+                if self.zrange60 is not None:
+                    self.side_zmin.setPos(self.zrange60[0]); self.side_zmin.setVisible(True)
+                    self.side_zmax.setPos(self.zrange60[1]); self.side_zmax.setVisible(True)
+                self._zones_dirty[2] = False
+            self.side_cloud.setData(cx, cz)
+            self.side_targets.setData(tx, tz)
 
     def _redraw_prob(self):
-        if not self.prob_hist:
+        if not self.prob_hist or not self.pw_prob.isVisible():
             return
-        tb = [t for t, pb, _ in self.prob_hist if pb is not None]
-        vb = [pb for _, pb, _ in self.prob_hist if pb is not None]
-        tl = [t for t, _, pl in self.prob_hist if pl is not None]
-        vl = [pl for _, _, pl in self.prob_hist if pl is not None]
+        tb = [t for t, pb, _, _ in self.prob_hist if pb is not None]
+        vb = [pb for _, pb, _, _ in self.prob_hist if pb is not None]
+        t24 = [t for t, _, p24, _ in self.prob_hist if p24 is not None]
+        v24 = [p24 for _, _, p24, _ in self.prob_hist if p24 is not None]
+        tl = [t for t, _, _, pl in self.prob_hist if pl is not None]
+        vl = [pl for _, _, _, pl in self.prob_hist if pl is not None]
         self.curve_pb.setData(tb, vb)
+        self.curve_p24.setData(t24, v24)
         self.curve_pl.setData(tl, vl)
         now_s = self.prob_hist[-1][0]
         self.pw_prob.setXRange(now_s - HISTORY_S, now_s + 2.0, padding=0.0)
@@ -1609,7 +1719,10 @@ class DualStudio(QtWidgets.QMainWindow):
                             "#fb923c" if occ60 else "#2ea043")
 
         # Fusion pill & card
-        fst, _, detail = self.fusion.evaluate(occ24, occ60)
+        fst, _, detail = self.fusion.evaluate(
+            occ24, occ60,
+            p_dual=self.p_board_val, p24=self.p24_val, src=self.p_src,
+        )
         fmap = {
             "present": ("有人", "#3b2314", "#fb923c", "#fed7aa"),
             "absent": ("无人", "#12261e", "#2ea043", "#aff5b4"),
@@ -1617,12 +1730,15 @@ class DualStudio(QtWidgets.QMainWindow):
             "unknown": ("--", "#1b232e", "#2a3442", "#9fb0c3"),
         }
         ftxt, fbg, fbd, fcol = fmap[fst]
-        self.lbl_fus.setText(f"融合 {ftxt}")
+        pf_s = f" p={self.p_board_val:.2f}" if (self.fusion.mode == "board_dual" and self.p_board_val is not None) else ""
+        self.lbl_fus.setText(f"融合 {ftxt}{pf_s}")
         _set_pill_style(self.pill_fus, fbg, fbd)
         self.card_fus.set_value(f"{ftxt}", detail)
-        self.card_fus.lbl_val.setStyleSheet(
-            f"color:{fcol}; font-size:20px; font-weight:bold; border:none; background:transparent;"
-        )
+        if fcol != self._last_fus_col:
+            self._last_fus_col = fcol
+            self.card_fus.lbl_val.setStyleSheet(
+                f"color:{fcol}; font-size:20px; font-weight:bold; border:none; background:transparent;"
+            )
 
         # Truth label
         lbl = self.session.marks.label_at(self.last_ts) if self.session else None
@@ -1643,7 +1759,18 @@ class DualStudio(QtWidgets.QMainWindow):
         fps = len(self.fps_times) / 3.0
         self.lbl_chip.setText(f"{self.last_pwr_txt} · {self.last_cell_txt} · {fps:.1f} FPS")
 
-        # Overview info summary
+        # Overview info summary (only rebuild when Overview tab is active)
+        if self.view_tabs.currentIndex() == 3:
+            self._refresh_overview_info()
+
+        # Model status
+        if self.model is not None:
+            warm = "就绪" if self.model.warmed() else f"预热 {self.model.pushed}/{self.model.warm_frames}"
+            pl_s = f"p={self.plocal:.3f}" if self.plocal is not None else "p=--"
+            st_s = "有人" if self.model.last_state is True else ("无人" if self.model.last_state is False else "--")
+            self.lbl_model.setText(f"{self.model.name} [{warm}] · {pl_s} · 判定 {st_s}")
+
+    def _refresh_overview_info(self):
         env = self.last_env
         cell = self.last_cell
         role = self.last_role
@@ -1654,20 +1781,15 @@ class DualStudio(QtWidgets.QMainWindow):
         c_up = "在线" if cell.get("up") else ("离线" if cell else "--")
         c_net = f"{cell.get('net', '-')} {cell.get('band', '')}".strip() if cell else "--"
         c_stat = f"RSSI {cell.get('rssi', '--')} · 发 {cell.get('sent', 0)} / 队 {cell.get('q', 0)} / 败 {cell.get('fail', 0)}" if cell else "--"
+        bm_s = self.board_model_name or ("dual" if self.p_src == "dual" else "24g-nn")
         self.lbl_ov_info.setText(
             f"模式：{role.get('role', '--')} ({role.get('uart_mode', '--')})   I2C：{devs_s}\n"
+            f"板端模型：{bm_s}   当前源：{self.p_src or '--'}\n"
             f"环境：温度 {t_s} · 湿度 {rh_s} · 倾角 {tl_s}\n"
             f"电源：{self.last_pwr_txt} · 欠压累计 {self.vlow_total}\n"
-            f"4G / MQTT：{c_up} · {c_net}\n"
+            f"4G / 上行：{c_up} · {c_net}\n"
             f"统计：{c_stat}"
         )
-
-        # Model status
-        if self.model is not None:
-            warm = "就绪" if self.model.warmed() else f"预热 {self.model.pushed}/{self.model.warm_frames}"
-            pl_s = f"p={self.plocal:.3f}" if self.plocal is not None else "p=--"
-            st_s = "有人" if self.model.last_state is True else ("无人" if self.model.last_state is False else "--")
-            self.lbl_model.setText(f"{self.model.name} [{warm}] · {pl_s} · 判定 {st_s}")
 
     # ---- Controls ----
 
@@ -1735,6 +1857,7 @@ class DualStudio(QtWidgets.QMainWindow):
 
     def _set_fov(self, on):
         self.show_fov = bool(on)
+        self._zones_dirty = [True, True, True, True]
         self._redraw_60()
 
     def _send_raw_json(self):
@@ -1752,9 +1875,14 @@ class DualStudio(QtWidgets.QMainWindow):
     # ---- Session / Marks / Notes / Baseline ----
 
     def _open_session(self, root, record=True):
-        if self.session is not None:
-            self.session.close()
-        self.session = DualSession(root, record=record)
+        new_sess = DualSession(root, record=record)
+        with self._session_lock:
+            old_sess = self.session
+            self.session = new_sess
+        if old_sess is not None:
+            if self.reader is not None:
+                old_sess.update_rx_stats(self.reader.stats)
+            old_sess.close()
         self.lbl_sdir.setText(f"目录：{self.session.dir}")
         self.btn_rec.setText("暂停记录 (R)" if record else "继续记录 (R)")
         self._rebuild_mark_lines()
@@ -2066,9 +2194,15 @@ class DualStudio(QtWidgets.QMainWindow):
 
     def closeEvent(self, event):
         self._stop_camera()
+        reader_stats = dict(self.reader.stats) if self.reader is not None else None
         self._disconnect_serial()
-        if self.session is not None:
-            self.session.close()
+        with self._session_lock:
+            sess = self.session
+            self.session = None
+        if sess is not None:
+            if reader_stats:
+                sess.update_rx_stats(reader_stats)
+            sess.close()
         super().closeEvent(event)
 
 

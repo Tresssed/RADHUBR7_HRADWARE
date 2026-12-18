@@ -10,6 +10,7 @@ import json
 import queue
 import sys
 import threading
+import time
 
 import serial
 from serial.tools import list_ports
@@ -78,22 +79,39 @@ def _vid_of(port):
 
 
 class Reader(threading.Thread):
-    """非阻塞 JSON-line 串口读写线程，支持断线自动重连与热切换。"""
+    """非阻塞 JSON-line 串口读写线程，支持断线自动重连、热切换与零丢帧直写回调。"""
 
-    def __init__(self, port, baud, out_queue, stop_event):
+    MAX_BUF = 2 * 1024 * 1024
+
+    def __init__(self, port, baud, out_queue, stop_event, on_raw_event=None):
         super().__init__(daemon=True)
         self.port = port
         self.baud = int(baud)
         self.q = out_queue
         self.stop_event = stop_event
+        self.on_raw_event = on_raw_event
         self._ser = None
         self._wlock = threading.Lock()
+        self.stats = {
+            "rx_count": 0,
+            "seq_gaps": 0,
+            "parse_errors": 0,
+            "buf_overflows": 0,
+            "ui_drops": 0,
+        }
+        self._last_seq = None
 
     def _put(self, obj):
         try:
             self.q.put_nowait(obj)
         except queue.Full:
-            pass
+            self.stats["ui_drops"] += 1
+
+    def _emit_stats(self, alert=False):
+        st = dict(self.stats)
+        st["t"] = "_rx_stats"
+        st["alert"] = bool(alert)
+        self._put(st)
 
     def is_open(self):
         with self._wlock:
@@ -108,7 +126,7 @@ class Reader(threading.Thread):
         ser.bytesize = serial.EIGHTBITS
         ser.parity = serial.PARITY_NONE
         ser.stopbits = serial.STOPBITS_ONE
-        ser.timeout = 0.08
+        ser.timeout = 0.01
         ser.write_timeout = 1.0
         ser.rtscts = False
         ser.dsrdtr = False
@@ -151,33 +169,70 @@ class Reader(threading.Thread):
                 with self._wlock:
                     self._ser = ser
                 last_err = None
+                self._last_seq = None
                 self._put({"t": "_open", "port": self.port, "baud": self.baud})
                 buf = bytearray()
+                first_line_discarded = False
+                last_stats_t = time.monotonic()
                 while not self.stop_event.is_set():
                     try:
                         waiting = ser.in_waiting
-                        chunk = ser.read(waiting if waiting > 0 else 4096)
+                        chunk = ser.read(waiting if waiting > 0 else 1)
                     except Exception as exc:
                         raise exc
                     if not chunk:
                         continue
                     buf.extend(chunk)
-                    if len(buf) > 524288:
-                        buf = bytearray(buf[-65536:])
+                    if len(buf) > self.MAX_BUF:
+                        self.stats["buf_overflows"] += 1
+                        buf = bytearray(buf[-131072:])
+                        self._emit_stats(alert=True)
                     while True:
                         nl = buf.find(b"\n")
                         if nl < 0:
                             break
                         line = bytes(buf[:nl]).strip()
                         del buf[:nl + 1]
-                        if not line.startswith(b"{"):
+                        if not line:
                             continue
+                        if not line.startswith(b"{"):
+                            if not first_line_discarded:
+                                first_line_discarded = True
+                            else:
+                                self.stats["parse_errors"] += 1
+                                self._emit_stats(alert=True)
+                            continue
+                        first_line_discarded = True
                         try:
                             obj = json.loads(line.decode("utf-8", "replace"))
                         except Exception:
+                            self.stats["parse_errors"] += 1
+                            self._emit_stats(alert=True)
                             continue
                         if isinstance(obj, dict) and "t" in obj:
-                            self._put(obj)
+                            rx_ts = int(time.time() * 1000)
+                            self.stats["rx_count"] += 1
+                            seq = obj.get("seq")
+                            if isinstance(seq, int):
+                                if self._last_seq is not None and seq > self._last_seq + 1:
+                                    self.stats["seq_gaps"] += (seq - self._last_seq - 1)
+                                    self._emit_stats(alert=True)
+                                self._last_seq = seq
+                            recorded = False
+                            if self.on_raw_event is not None:
+                                try:
+                                    self.on_raw_event(rx_ts, obj)
+                                    recorded = True
+                                except Exception:
+                                    recorded = False
+                            ui_obj = dict(obj)
+                            ui_obj["_rx_ts"] = rx_ts
+                            ui_obj["_recorded"] = recorded
+                            self._put(ui_obj)
+                    now_m = time.monotonic()
+                    if now_m - last_stats_t >= 5.0:
+                        last_stats_t = now_m
+                        self._emit_stats(alert=False)
             except Exception as exc:
                 msg = str(exc)
                 if msg != last_err:

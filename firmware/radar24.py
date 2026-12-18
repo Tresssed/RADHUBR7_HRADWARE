@@ -70,7 +70,8 @@ class RadarUnit:
     PARAM_ID_SPEED = 0x000B
 
     def __init__(self, port, dev, rid, on_event=None, present_on=0.65,
-                 present_off=0.35, on_frames=3, off_ms=30000, log=None):
+                 present_off=0.35, on_frames=3, off_ms=30000, log=None,
+                 dual_score=None):
         uart_id, tx, rx = port
         kw = {"baudrate": 115200, "bits": 8, "parity": None,
               "stop": 1, "tx": tx, "rx": rx}
@@ -81,6 +82,7 @@ class RadarUnit:
         self.dev = dev
         self.rid = rid
         self.on_event = on_event
+        self.dual_score = dual_score
         self.log = log or (lambda obj: print(json.dumps(obj)))
         self.win = (nn_model.Feats() if hasattr(nn_model, "Feats")
                     else EnergyWindow(nn_model.WINDOW)) if nn_model is not None else None
@@ -148,10 +150,12 @@ class RadarUnit:
             st["last_recfg"] = now
             self.configure()
 
-    def _pump(self):
+    def _pump(self, max_bytes=160):
         n = self.uart.any()
         if not n:
             return []
+        if max_bytes and n > max_bytes:
+            n = max_bytes
         data = self.uart.read(n)
         if not data:
             return []
@@ -172,19 +176,34 @@ class RadarUnit:
             self.last_gates = frame["g"]
             obj = {"t": "d", "ms": now, "st": frame["st"], "cm": frame["cm"],
                    "rsv": frame["rsv"], "g": frame["g"], "dev": self.dev}
+            p24 = None
             if self.win is not None:
                 self.win.push(frame["g"])
                 if self.win.count >= self.win.n:
                     feats = self.win.feats()
-                    p = nn_model.prob(feats)
-                    obj["p"] = round(p, 3)
-                    self.last_p = p
-                    self.last_cm = frame["cm"]
+                    p24 = nn_model.prob(feats)
                     if self.want_feats:
                         obj["f"] = [round(v, 4) for v in feats]
-                    ev = self.tracker.update(p, frame["cm"], now)
-                    if ev is not None and self.on_event is not None:
-                        self.on_event(self, ev)
+            p_dual = None
+            if self.dual_score is not None:
+                try:
+                    p_dual = self.dual_score(frame["g"], frame["cm"], now)
+                except Exception:
+                    p_dual = None
+            p_use = p_dual if p_dual is not None else p24
+            if p_use is not None:
+                obj["p"] = round(p_use, 3)
+                if p_dual is not None:
+                    obj["src"] = "dual"
+                    if p24 is not None:
+                        obj["p24"] = round(p24, 3)
+                else:
+                    obj["src"] = "24g"
+                self.last_p = p_use
+                self.last_cm = frame["cm"]
+                ev = self.tracker.update(p_use, frame["cm"], now)
+                if ev is not None and self.on_event is not None:
+                    self.on_event(self, ev)
             self._emit(obj)
         elif kind == "short":
             self.st["frames"] += 1
@@ -203,7 +222,7 @@ class RadarUnit:
             self.uart.write(frame)
             deadline = time.ticks_add(time.ticks_ms(), timeout)
             while time.ticks_diff(deadline, time.ticks_ms()) > 0:
-                for got in self._pump():
+                for got in self._pump(max_bytes=0):
                     if got.get("kind") == "cmd" and got.get("cmd") == (cmd | 0x0100):
                         return got
                 time.sleep_ms(2)

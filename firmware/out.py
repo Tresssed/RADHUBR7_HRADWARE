@@ -8,12 +8,18 @@ import json
 import _thread
 
 _lock = _thread.allocate_lock()
+_seq = 0
 
 
 def emit(obj):
+    global _seq
     s = json.dumps(obj)
     _lock.acquire()
     try:
-        print(s)
+        _seq += 1
+        if len(s) > 2 and s[0] == "{":
+            print('{"seq":%d,%s' % (_seq, s[1:]))
+        else:
+            print(s)
     finally:
         _lock.release()

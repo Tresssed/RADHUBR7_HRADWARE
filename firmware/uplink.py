@@ -88,6 +88,9 @@ def parse_qhttppost_line(line):
 class Uplink:
     def __init__(self, cfg, uart_id=0, tx=6, rx=7):
         self.cfg = cfg
+        self._uart_id = uart_id
+        self._tx = tx
+        self._rx = rx
         # UART(0) 不传 rxbuf，兼容所有 MicroPython 构建
         self.uart = machine.UART(uart_id, baudrate=115200, bits=8, parity=None,
                                  stop=1, tx=tx, rx=rx)
@@ -129,6 +132,7 @@ class Uplink:
         self.last_status = 0
         self.last_telemetry = 0
         self.open_fail = 0
+        self.no_at_streak = 0
         self.http_err_streak = 0
         self._url_set = False
         self._meta_sent = False
@@ -152,9 +156,16 @@ class Uplink:
                 e["p"] = ev.get("p")
             if ev.get("cm") is not None:
                 e["cm"] = ev.get("cm")
+            ev_name = ev["ev"]
+            # 同设备的未发送 present/absent 合并为最新状态，防止抖动时积压十几条过期翻变阻塞遥测
+            if ev_name in ("present", "absent"):
+                self.queue = [
+                    q for q in self.queue
+                    if not (q["dev"] == dev and q["ev"] in ("present", "absent"))
+                ]
             if len(self.queue) >= 128:
                 self.queue.pop(0)
-            self.queue.append({"dev": dev, "ev": ev["ev"],
+            self.queue.append({"dev": dev, "ev": ev_name,
                                "p": ev.get("p"), "cm": ev.get("cm")})
         finally:
             self.lock.release()
@@ -215,11 +226,12 @@ class Uplink:
         finally:
             self.lock.release()
 
-    def force_telemetry(self):
+    def force_telemetry(self, include_meta=False):
         self.lock.acquire()
         try:
             self._want_telemetry = True
-            self._meta_sent = False
+            if include_meta:
+                self._meta_sent = False
         finally:
             self.lock.release()
 
@@ -281,6 +293,18 @@ class Uplink:
                 if len(self.buf) > 4096:
                     self.buf = self.buf[-1024:]
 
+    def _drain_uart(self):
+        """读空清净 UART(0) 残留字节与内部缓冲，防止滞留 URC/残余响应体污染下一次请求。"""
+        try:
+            for _ in range(4):
+                n = self.uart.any()
+                if not n:
+                    break
+                self.uart.read(n)
+        except Exception:
+            pass
+        self.buf = b""
+
     def _line(self, prefix, timeout_ms):
         t = time.ticks_ms()
         while time.ticks_diff(time.ticks_ms(), t) < timeout_ms:
@@ -292,7 +316,9 @@ class Uplink:
                     self.buf = self.buf[j + 2:]
                     return line
             self._read_avail()
-            time.sleep_ms(10)
+            # ESP32 MicroPython FreeRTOS tick 为 10 ms：sleep_ms(<=10) 不会让出 GIL，
+            # 而是持锁忙等导致主线程雷达/INA219 被饿死 20x；>=50 ms 才能真正交出 CPU
+            time.sleep_ms(50)
         return None
 
     def _wait_token(self, token, timeout_ms):
@@ -305,11 +331,11 @@ class Uplink:
             if b"ERROR\r\n" in self.buf or b"+CME ERROR:" in self.buf:
                 return False
             self._read_avail()
-            time.sleep_ms(10)
+            time.sleep_ms(50)
         return False
 
     def _ok(self, text, timeout=3000):
-        self.buf = b""
+        self._drain_uart()
         self.uart.write(text.encode() + b"\r\n")
         t = time.ticks_ms()
         while time.ticks_diff(time.ticks_ms(), t) < timeout:
@@ -318,11 +344,11 @@ class Uplink:
             if b"ERROR\r\n" in self.buf or b"+CME ERROR:" in self.buf:
                 return False
             self._read_avail()
-            time.sleep_ms(10)
+            time.sleep_ms(50)
         return False
 
     def _expect(self, text, prefix, timeout=3000):
-        self.buf = b""
+        self._drain_uart()
         self.uart.write(text.encode() + b"\r\n")
         return self._line(prefix.encode(), timeout)
 
@@ -334,7 +360,8 @@ class Uplink:
             self.uart.write(data[pos:end])
             pos = end
             if pos < total:
-                time.sleep_ms(5)
+                # 512 B @ 115200 bps 传输耗时约 44 ms；30 ms 既让出 GIL 又防 TX 堆积
+                time.sleep_ms(30)
 
     def _sync_time(self):
         line = self._expect("AT+QLTS=2", "+QLTS: ", 3000)
@@ -394,8 +421,35 @@ class Uplink:
 
     # ---------- HTTP / HTTPS transport ----------
 
+    def _escape_data_mode(self):
+        """标准 +++ 逃逸序列，强行将 EC200U 从 CONNECT 透明数据态退回 AT 命令态。"""
+        try:
+            time.sleep_ms(1100)
+            self.uart.write(b"+++")
+            time.sleep_ms(1100)
+            self._read_avail()
+            self.buf = b""
+        except Exception:
+            pass
+
+    def _http_stop(self, timeout=2000):
+        """清理 EC200U 残留 HTTP 会话，避免后续 QHTTPURL 报 703/705 busy。"""
+        try:
+            self._ok("AT+QHTTPSTOP", timeout)
+        except Exception:
+            pass
+
+    def _http_abort(self):
+        """719/超时/无 CONNECT 后：停止 HTTP 会话、等待 800 ms 释放 SSL/TCP、读空 UART。"""
+        self._url_set = False
+        self._http_stop(1500)
+        time.sleep_ms(800)
+        self._drain_uart()
+
     def _http_setup(self):
         _, _, _, is_https = parse_http_url(self.http_url)
+        self._http_stop(2000)
+        self._drain_uart()
         self._ok('AT+QHTTPCFG="contextid",1', 3000)
         self._ok('AT+QHTTPCFG="requestheader",1', 3000)
         self._ok('AT+QHTTPCFG="responseheader",0', 3000)
@@ -413,31 +467,39 @@ class Uplink:
 
     def _http_set_url(self, url):
         url_bytes = url.encode("utf-8")
-        self.buf = b""
-        self.uart.write(('AT+QHTTPURL=%d,30\r\n' % len(url_bytes)).encode())
-        if not self._wait_token(b"CONNECT", 5000):
-            self._url_set = False
-            return False
-        self.buf = b""
-        self.uart.write(url_bytes)
-        t = time.ticks_ms()
-        while time.ticks_diff(time.ticks_ms(), t) < 5000:
-            if b"OK\r\n" in self.buf:
-                self._url_set = True
-                return True
-            if b"ERROR\r\n" in self.buf or b"+CME ERROR:" in self.buf:
+        for attempt in range(2):
+            if attempt > 0:
+                self._escape_data_mode()
+                self._http_stop(2000)
+                time.sleep_ms(800)
+            # 发 AT+QHTTPURL 前先读空 UART 残留 URC/旧响应体，杜绝串包导致 http_400
+            self._drain_uart()
+            # 输入超时缩至 5 s（38 B 仅需 <5 ms），避免错位时卡死透明数据态 30 s
+            self.uart.write(('AT+QHTTPURL=%d,5\r\n' % len(url_bytes)).encode())
+            if not self._wait_token(b"CONNECT", 4000):
                 self._url_set = False
-                return False
-            self._read_avail()
-            time.sleep_ms(10)
+                continue
+            self.buf = b""
+            self.uart.write(url_bytes)
+            t = time.ticks_ms()
+            while time.ticks_diff(time.ticks_ms(), t) < 5000:
+                if b"OK\r\n" in self.buf:
+                    self._url_set = True
+                    return True
+                if b"ERROR\r\n" in self.buf or b"+CME ERROR:" in self.buf:
+                    self._url_set = False
+                    break
+                self._read_avail()
+                time.sleep_ms(50)
         self._url_set = False
         return False
 
     def _http_drain_read(self, timeout_s=5):
         """读空响应体防止缓冲残留，返回前 160 字节文本供错误日志使用。"""
-        self.buf = b""
+        self._drain_uart()
         self.uart.write(('AT+QHTTPREAD=%d\r\n' % timeout_s).encode())
         line = self._line(b"+QHTTPREAD: ", (timeout_s + 2) * 1000)
+        self._drain_uart()
         if line is None:
             return ""
         return line[:160]
@@ -450,25 +512,27 @@ class Uplink:
                 return False, -1
         body = json.dumps(obj).encode("utf-8")
         req = build_http_post(self.http_url, self.http_token, body)
-        self.buf = b""
-        cmd = 'AT+QHTTPPOST=%d,%d,%d\r\n' % (
-            len(req), self.http_timeout_s, self.http_timeout_s
+        # 发 AT+QHTTPPOST 前先读空 UART 残留 URC/旧响应体，杜绝拼进 HTTP 报文头导致 http_400
+        self._drain_uart()
+        # 输入超时 5 s（POST 报文 < 2 KB 仅需 <200 ms），响应超时保持 http_timeout_s
+        cmd = 'AT+QHTTPPOST=%d,5,%d\r\n' % (
+            len(req), self.http_timeout_s
         )
         self.uart.write(cmd.encode())
-        if not self._wait_token(b"CONNECT", 8000):
-            self._url_set = False
+        if not self._wait_token(b"CONNECT", 6000):
+            self._http_abort()
             self.fail += 1
             return False, -2
         self.buf = b""
         self._write_chunks(req)
         line = self._line(b"+QHTTPPOST: ", (self.http_timeout_s + 8) * 1000)
         if not line:
-            self._url_set = False
+            self._http_abort()
             self.fail += 1
             return False, -3
         err, code, rlen = parse_qhttppost_line(line)
         if err != 0:
-            self._url_set = False
+            self._http_abort()
             self.fail += 1
             self.last_http_code = -err
             return False, -err
@@ -479,6 +543,7 @@ class Uplink:
             self.http_err_streak = 0
             self.last_err = None
             return True, code
+        self._drain_uart()
         self.fail += 1
         self.last_err = "http_%d" % code
         return False, code
@@ -549,9 +614,73 @@ class Uplink:
 
     # ---------- Connect & state machine ----------
 
+    def _reopen_uart(self):
+        """重建 ESP32-S3 UART(0) 驱动，清除瞬态干扰/热插拔导致的 RX 死锁。"""
+        try:
+            if hasattr(self.uart, "deinit"):
+                self.uart.deinit()
+        except Exception:
+            pass
+        try:
+            self.uart = machine.UART(self._uart_id, baudrate=115200, bits=8,
+                                     parity=None, stop=1, tx=self._tx, rx=self._rx)
+            self.buf = b""
+        except Exception:
+            pass
+
     def _connect(self):
-        if not self._ok("AT", 1000) and not self._ok("AT", 3000):
-            raise OSError("no AT")
+        at_ok = self._ok("AT", 1000)
+        if not at_ok:
+            # 实测热插拔或瞬态干扰可能让 ESP32-S3 UART(0) 失步：先重建 UART 再发 +++ 逃逸
+            self._reopen_uart()
+            at_ok = self._ok("AT", 1500)
+        if not at_ok:
+            # 若 EC200U 误停留在 CONNECT 透明数据态，发 +++ 逃逸再重试
+            self._escape_data_mode()
+            at_ok = self._ok("AT", 2000) or self._ok("AT", 3000)
+
+        if not at_ok:
+            self.no_at_streak += 1
+            if self.no_at_streak >= 2:
+                self.no_at_streak = 0
+                self.backoff = 5
+                mp = None
+                try:
+                    import modem_power
+                    mp = modem_power.ModemPower(hold_off=False)
+                except Exception as exc:
+                    self._log("hw_ctrl_err", repr(exc))
+
+                if mp is not None:
+                    # 1 级硬自愈：+++ 逃逸 + RESET(350 ms) -> 等 4.5 s -> 重建 UART 当场重测 AT
+                    self._escape_data_mode()
+                    self._log("hw_reset")
+                    try:
+                        mp.reset()
+                    except Exception as exc:
+                        self._log("hw_reset_err", repr(exc))
+                    time.sleep_ms(4500)
+                    self._reopen_uart()
+                    self._drain_uart()
+                    at_ok = self._ok("AT", 2000) or self._ok("AT", 3000)
+
+                    # 2 级硬自愈：reset 后仍无 AT -> P_EN 真断电冷重启 -> 等 4.5 s -> 重建 UART 重测 AT
+                    if not at_ok:
+                        self.backoff = 5
+                        self._log("hw_power_cycle")
+                        try:
+                            mp.power_on()
+                        except Exception as exc:
+                            self._log("hw_power_err", repr(exc))
+                        time.sleep_ms(4500)
+                        self._reopen_uart()
+                        self._drain_uart()
+                        at_ok = self._ok("AT", 2000) or self._ok("AT", 3000)
+
+            if not at_ok:
+                raise OSError("no AT")
+            self.backoff = 5
+        self.no_at_streak = 0
         self._ok("ATE0", 2000)
         for _ in range(90):
             line = self._expect("AT+CEREG?", "+CEREG: ", 2000)
@@ -701,13 +830,13 @@ class Uplink:
             if b"ERROR" in self.buf:
                 self.fail += 1
                 return False
-            time.sleep_ms(10)
+            time.sleep_ms(50)
         if not prompt:
             self.fail += 1
             return False
         self.buf = b""
         self.uart.write(payload.encode())
-        time.sleep_ms(20)
+        time.sleep_ms(30)
         self.uart.write(b"\x1a")
         line = self._line(b"+QMTPUB: ", 10000)
         ok = line is not None and line.endswith(",0")
@@ -727,9 +856,29 @@ class Uplink:
     def _requeue(self, job):
         self.lock.acquire()
         try:
+            # 若队列中已有同一设备的更新状态事件，放弃回退旧事件，避免旧态覆盖新态
+            if job.get("ev") in ("present", "absent"):
+                dev = job.get("dev")
+                for q in self.queue:
+                    if q.get("dev") == dev and q.get("ev") in ("present", "absent"):
+                        return
             self.queue.insert(0, job)
         finally:
             self.lock.release()
+
+    def _send_telemetry_now(self, now):
+        self._want_telemetry = False
+        self.last_telemetry = now
+        snap = self._telemetry_snapshot()
+        obj = self._telemetry_payload(snap, include_meta=not self._meta_sent)
+        ok, code = self._http_post(obj)
+        if ok:
+            self._meta_sent = True
+            self.sent += 1
+            self.tele_sent += 1
+            self.emit_status()
+        else:
+            self._handle_http_failure(code)
 
     def _handle_http_failure(self, code, job=None):
         if code in (401, 403, 503):
@@ -763,7 +912,16 @@ class Uplink:
             self.last_status = time.ticks_ms()
             self.emit_status()
 
-        # 1) 优先处理存在状态事件队列
+        now = time.ticks_ms()
+
+        # 0) 防饿死与加急遥测：仅在运行期（已发过首帧）遇到倾角突变/手动触发，或遥测超期 >= 2*TELEMETRY_MS 时抢占
+        if self.mode == "http" and self.last_telemetry != 0 and (
+                self._want_telemetry or
+                time.ticks_diff(now, self.last_telemetry) >= self.telemetry_ms * 2):
+            self._send_telemetry_now(now)
+            return
+
+        # 1) 优先处理存在状态事件队列（offer 已按 dev 合并，不会积压过期抖动）
         job = self._take()
         if job is not None:
             dev = job["dev"]
@@ -823,18 +981,7 @@ class Uplink:
                 self._want_telemetry or
                 self.last_telemetry == 0 or
                 time.ticks_diff(now, self.last_telemetry) >= self.telemetry_ms):
-            self._want_telemetry = False
-            self.last_telemetry = now
-            snap = self._telemetry_snapshot()
-            obj = self._telemetry_payload(snap, include_meta=not self._meta_sent)
-            ok, code = self._http_post(obj)
-            if ok:
-                self._meta_sent = True
-                self.sent += 1
-                self.tele_sent += 1
-                self.emit_status()
-            else:
-                self._handle_http_failure(code)
+            self._send_telemetry_now(now)
             return
 
         # 4) 周期刷新 4G 信号快照到 USB-CDC
@@ -862,11 +1009,13 @@ class Uplink:
                 try:
                     if self.mode == "mqtt":
                         self._ok("AT+QMTCLOSE=0", 3000)
+                    else:
+                        self._http_stop(2000)
+                    self._drain_uart()
                 except Exception:
                     pass
                 for _ in range(self.backoff * 2):
                     if self._want_reconnect:
                         break
                     time.sleep_ms(500)
-                if self.backoff < 60:
-                    self.backoff *= 2
+                self.backoff = min(30, self.backoff * 2)

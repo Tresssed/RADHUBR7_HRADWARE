@@ -1,6 +1,6 @@
 """EC200U 电源时序 + AT 探测（J8: GPIO13 PWRKEY / GPIO12 RESET / GPIO11 P_EN）。
 
-P_EN 低有效（拉高关断）；PWRKEY 拉高 >=2 s 开机；RESET 拉高 >=100 ms 复位。
+P_EN 低有效（拉高关断）；PWRKEY 拉高 >=2 s 开机；RESET 拉高 >=300 ms（实测 350 ms）复位。
 注意：先探测 AT 再决定是否拉 PWR_EN / PWRKEY，避免把已开机注册的模组意外重启；
 对 UART(0) 不传 rxbuf 参数，并在 UART(0) 被 REPL 占用时返回可读错误而不崩溃。
 """
@@ -33,14 +33,16 @@ class ModemPower:
         self._en_out(1)
 
     def reset(self):
+        # EC200U 规格书要求 RESET_N 有效脉宽 >= 300 ms，取 350 ms 保证可靠复位
         self.rst.value(1)
-        time.sleep_ms(150)
+        time.sleep_ms(350)
         self.rst.value(0)
         time.sleep_ms(300)
 
     def power_on(self, log=None):
+        # 完整 P_EN 断电 500 ms 充分放电 -> 上电稳压 -> PWRKEY 2200 ms 开机
         self.off()
-        time.sleep_ms(100)
+        time.sleep_ms(500)
         self._en_out(0)
         time.sleep_ms(600)
         self.key.value(1)
