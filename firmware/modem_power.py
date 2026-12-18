@@ -39,6 +39,15 @@ class ModemPower:
         self.rst.value(0)
         time.sleep_ms(300)
 
+    def wake(self, log=None):
+        # 仅发 PWRKEY 2200 ms 开机脉冲（不动 P_EN，避免超级电容未放空时反向关机）
+        self.key.value(1)
+        time.sleep_ms(2200)
+        self.key.value(0)
+        time.sleep_ms(800)
+        if log:
+            log({"t": "cell", "ms": time.ticks_ms(), "msg": "wake"})
+
     def power_on(self, log=None):
         # 完整 P_EN 断电 500 ms 充分放电 -> 上电稳压 -> PWRKEY 2200 ms 开机
         self.off()

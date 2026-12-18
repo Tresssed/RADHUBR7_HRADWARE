@@ -59,7 +59,7 @@ APN = "cmnet"
 HTTP_URL = "https://seat.melichem.cn/api/v1/ingest"
 HTTP_SSL_CTX = 1             # EC200U SSL 上下文 ID（https:// 时自动启用）
 HTTP_TIMEOUT_S = 20          # AT+QHTTPPOST 输入与响应超时（秒）
-TELEMETRY_MS = 5000          # 遥测帧上报周期（毫秒，含温湿度/倾角/V60 功率/双雷达快照）
+TELEMETRY_MS = 8000          # 遥测帧上报周期（毫秒，含温湿度/倾角/V60 功率/双雷达快照；倾角突变仍立即加急推）
 
 MQTT_HOST = "43.110.22.69"
 MQTT_PORT = 1883

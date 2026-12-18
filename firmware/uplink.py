@@ -652,30 +652,33 @@ class Uplink:
                     self._log("hw_ctrl_err", repr(exc))
 
                 if mp is not None:
-                    # 1 级硬自愈：+++ 逃逸 + RESET(350 ms) -> 等 4.5 s -> 重建 UART 当场重测 AT
+                    # 1 级硬自愈：RESET(350 ms) -> 等 7 s（EC200U 冷启需 6~8 s）-> 重建 UART 连测 3 次 AT
                     self._escape_data_mode()
                     self._log("hw_reset")
                     try:
                         mp.reset()
                     except Exception as exc:
                         self._log("hw_reset_err", repr(exc))
-                    time.sleep_ms(4500)
+                    time.sleep_ms(7000)
                     self._reopen_uart()
                     self._drain_uart()
-                    at_ok = self._ok("AT", 2000) or self._ok("AT", 3000)
+                    at_ok = (self._ok("AT", 2000) or self._ok("AT", 2000)
+                             or self._ok("AT", 2500))
 
-                    # 2 级硬自愈：reset 后仍无 AT -> P_EN 真断电冷重启 -> 等 4.5 s -> 重建 UART 重测 AT
+                    # 2 级硬自愈：仅当 RESET 等满 13 s 仍无 AT（说明模组已关机）时，
+                    # 单发 PWRKEY 2.2 s 开机（不动 P_EN，避免超级电容未放空时 PWRKEY 把开机态反向关机）
                     if not at_ok:
                         self.backoff = 5
                         self._log("hw_power_cycle")
                         try:
-                            mp.power_on()
+                            mp.wake()
                         except Exception as exc:
                             self._log("hw_power_err", repr(exc))
-                        time.sleep_ms(4500)
+                        time.sleep_ms(7000)
                         self._reopen_uart()
                         self._drain_uart()
-                        at_ok = self._ok("AT", 2000) or self._ok("AT", 3000)
+                        at_ok = (self._ok("AT", 2000) or self._ok("AT", 2000)
+                                 or self._ok("AT", 2500))
 
             if not at_ok:
                 raise OSError("no AT")
