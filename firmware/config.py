@@ -15,8 +15,8 @@ I2C 总线: SDA GPIO8 / SCL GPIO9 (100 kHz)
 BOARD = "R7"
 FW_VERSION = 6
 
-# auto: 探测到模组回 AT 就启动 4G 上行，否则保持纯 USB 调试；off: 强制关闭；force: 强制启动
-UPLINK = "auto"
+# auto: 探测到模组回 AT 就启动 4G 上行，否则保持纯 USB 调试；off: 强制关闭；force: 强制启动（推荐：冷启慢也不会放弃 4G）
+UPLINK = "force"
 # http: POST /api/v1/ingest（推荐，支持遥测 + 存在事件）；mqtt: 兼容旧 MQTT Broker
 UPLINK_MODE = "http"
 

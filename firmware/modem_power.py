@@ -105,7 +105,7 @@ def ensure_on(port, log=None):
 
     mp = ModemPower(hold_off=False)
     mp.power_on(log)
-    for _ in range(2):
+    for _ in range(4):
         ok, note = probe_safe(port, 2500)
         if ok:
             return True, "booted"
