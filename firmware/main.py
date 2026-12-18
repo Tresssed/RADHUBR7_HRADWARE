@@ -32,6 +32,11 @@ try:
 except ImportError:
     dual_model = None
 
+try:
+    import ble_nus
+except ImportError:
+    ble_nus = None
+
 
 def emit(obj):
     out.emit(obj)
@@ -292,6 +297,17 @@ def main():
           "i2c": sens.devs,
           "devs": [config.DEV24, config.DEV60]})
 
+    ble = None
+    if ble_nus is not None and getattr(config, "BLE_ENABLED", True):
+        try:
+            ble = ble_nus.BleNus(name=getattr(config, "NODE_ID", "R7-01"))
+            if ble.ok:
+                out.set_ble(ble)
+                emit({"t": "sys", "ms": time.ticks_ms(), "ble": ble.name})
+        except Exception as exc:
+            emit({"t": "warn", "msg": "ble_init_failed", "x": repr(exc)})
+            ble = None
+
     console = Console()
     last60 = None
     cand60 = None
@@ -308,6 +324,9 @@ def main():
 
             for line in console.lines():
                 run_command(line, u24, u60, sens, up, uart_mode)
+            if ble is not None:
+                for line in ble.lines():
+                    run_command(line, u24, u60, sens, up, uart_mode)
 
             now_ms = time.ticks_ms()
 

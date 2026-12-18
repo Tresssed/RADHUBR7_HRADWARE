@@ -77,6 +77,7 @@ except ImportError:
 # 24G / 60G 开发者采集默认参数
 RADAR24_FEATS = True         # 标准帧附带完整 66 维板端特征向量 f，便于开发调试与复现
 RADAR60_MOUNT = "side"       # 当前实物为竖直侧装（side），开机自动核对同步
+BLE_ENABLED = True           # 开启 BLE NUS 无线调试通道（未连接时零开销，不影响 USB 全量采集）
 
 # 24G / 双雷达滞回判定参数
 PRESENT_ON = 0.65

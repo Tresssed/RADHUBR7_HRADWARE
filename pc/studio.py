@@ -41,6 +41,7 @@ from qt_compat import (
 )
 import pyqtgraph as pg
 
+import ble_link
 import camera as cam_mod
 import fusion as fusion_mod
 import modelreg
@@ -448,6 +449,8 @@ class DualStudio(QtWidgets.QMainWindow):
         self.replay_anchor_wall = 0.0
         self.replay_anchor_ts = 0
         self.replay_mode = False
+        self._ble_devices = []
+        self._ble_scanning = False
 
         self._build_ui()
         self._bind_shortcuts()
@@ -474,10 +477,12 @@ class DualStudio(QtWidgets.QMainWindow):
             self._log("已启动离线模拟模式 (--sim)")
         else:
             self._open_session(args.dir or self._default_session_dir("live"), record=True)
-            if args.port:
-                idx = self.cmb_port.findData(args.port)
+            init_port = args.port or ("ble://R7-01" if getattr(args, "ble", False) else None)
+            if init_port:
+                idx = self.cmb_port.findData(init_port)
                 if idx < 0:
-                    self.cmb_port.insertItem(0, args.port, args.port)
+                    lbl = ("[BLE] " + ble_link.strip_ble_prefix(init_port)) if ble_link.is_ble_target(init_port) else init_port
+                    self.cmb_port.insertItem(0, lbl, init_port)
                     idx = 0
                 self.cmb_port.setCurrentIndex(idx)
                 self._connect_serial()
@@ -526,14 +531,18 @@ class DualStudio(QtWidgets.QMainWindow):
 
         self.cmb_port = QtWidgets.QComboBox()
         self.cmb_port.setMinimumWidth(170)
-        self.cmb_port.setMaximumWidth(235)
+        self.cmb_port.setMaximumWidth(250)
         self.btn_refresh = QtWidgets.QPushButton("刷新")
         self.btn_refresh.clicked.connect(self._refresh_ports)
+        self.btn_ble = QtWidgets.QPushButton("蓝牙")
+        self.btn_ble.setToolTip("扫描周边 R7 BLE 无线设备（无需插 USB 线）")
+        self.btn_ble.clicked.connect(self._scan_ble)
         self.btn_conn = QtWidgets.QPushButton("连接")
         self.btn_conn.setProperty("accent", "primary")
         self.btn_conn.clicked.connect(self._toggle_connect)
         tl.addWidget(self.cmb_port)
         tl.addWidget(self.btn_refresh)
+        tl.addWidget(self.btn_ble)
         tl.addWidget(self.btn_conn)
 
         self.pill_24, p24l = _make_pill()
@@ -1194,10 +1203,32 @@ class DualStudio(QtWidgets.QMainWindow):
         self.cmb_port.clear()
         for dev, label, _ in serial_link.list_candidate_ports():
             self.cmb_port.addItem(label, dev)
+        for uri, label, _ in self._ble_devices:
+            self.cmb_port.addItem(label, uri)
         if cur:
             idx = self.cmb_port.findData(cur)
             if idx >= 0:
                 self.cmb_port.setCurrentIndex(idx)
+
+    def _scan_ble(self):
+        if not ble_link.BLE_AVAILABLE:
+            self._log("蓝牙不可用：当前 Python 环境未安装 bleak")
+            return
+        if self._ble_scanning:
+            return
+        self._ble_scanning = True
+        self.btn_ble.setEnabled(False)
+        self.btn_ble.setText("扫描中…")
+        self._log("正在扫描周边 BLE 设备（约 3.5 秒）...")
+
+        def _worker():
+            try:
+                found = ble_link.scan_ble_devices(timeout=3.5)
+                self.q.put_nowait({"t": "_ble_scan", "ok": True, "items": found})
+            except Exception as exc:
+                self.q.put_nowait({"t": "_ble_scan", "ok": False, "msg": str(exc)})
+
+        threading.Thread(target=_worker, daemon=True).start()
 
     def _toggle_connect(self):
         if self.sim is not None:
@@ -1227,20 +1258,27 @@ class DualStudio(QtWidgets.QMainWindow):
     def _connect_serial(self):
         port = self.cmb_port.currentData() or self.cmb_port.currentText().strip() or serial_link.pick_port()
         if not port:
-            self._log("未找到可用串口")
+            self._log("未找到可用串口或蓝牙设备")
             return
         self.stop_evt.clear()
         self._last_rx_alert = (0, 0, 0)
-        self.reader = serial_link.Reader(
-            port, self.args.baud, self.q, self.stop_evt,
-            on_raw_event=self._record_from_reader,
-        )
+        if ble_link.is_ble_target(port):
+            self.reader = ble_link.BleReader(
+                port, self.q, self.stop_evt,
+                on_raw_event=self._record_from_reader,
+            )
+            self._log(f"正在通过 BLE 连接 {port} ...")
+        else:
+            self.reader = serial_link.Reader(
+                port, self.args.baud, self.q, self.stop_evt,
+                on_raw_event=self._record_from_reader,
+            )
+            self._log(f"正在连接 {port} @ {self.args.baud}...")
         self.reader.start()
         self.btn_conn.setText("断开")
         self.btn_conn.setProperty("accent", "danger")
         self.btn_conn.style().unpolish(self.btn_conn)
         self.btn_conn.style().polish(self.btn_conn)
-        self._log(f"正在连接 {port} @ {self.args.baud}...")
 
     def _disconnect_serial(self):
         self.stop_evt.set()
@@ -1282,9 +1320,29 @@ class DualStudio(QtWidgets.QMainWindow):
             t = ev.get("t")
             if t == "_open":
                 self.connected = True
-                self._log(f"串口已打开 {ev.get('port')} @ {ev.get('baud')}")
+                kind_lbl = "蓝牙已连接" if ev.get("baud") == "BLE" else "串口已打开"
+                self._log(f"{kind_lbl} {ev.get('port')} @ {ev.get('baud')}")
                 if self.reader is not None:
                     self.reader.send({"c": "sys", "cmd": "info"})
+            elif t == "_ble_scan":
+                self._ble_scanning = False
+                self.btn_ble.setEnabled(True)
+                self.btn_ble.setText("蓝牙")
+                if ev.get("ok"):
+                    items = ev.get("items") or []
+                    self._ble_devices = items
+                    self._refresh_ports()
+                    if items:
+                        # 自动选中第一个 R7 BLE 设备方便直接点“连接”
+                        first_uri = items[0][0]
+                        idx = self.cmb_port.findData(first_uri)
+                        if idx >= 0 and not self.connected:
+                            self.cmb_port.setCurrentIndex(idx)
+                        self._log(f"蓝牙扫描完成：发现 {len(items)} 个设备（首选 {items[0][1]}）")
+                    else:
+                        self._log("蓝牙扫描完成：未发现周边 BLE 设备（请确认本机蓝牙已打开且板子上电）")
+                else:
+                    self._log("蓝牙扫描失败：" + str(ev.get("msg", "")))
             elif t == "_link":
                 self.connected = False
                 self._log(f"串口等待重连：{ev.get('msg')}")
@@ -2208,7 +2266,8 @@ class DualStudio(QtWidgets.QMainWindow):
 
 def parse_args(argv=None):
     ap = argparse.ArgumentParser(description="RADARHUB_R7 双雷达 PC 上位机")
-    ap.add_argument("--port", default=None, help="串口设备路径")
+    ap.add_argument("--port", default=None, help="串口设备路径或 ble://<名称/地址>")
+    ap.add_argument("--ble", action="store_true", help="通过 BLE 无线连接 R7-01")
     ap.add_argument("--baud", type=int, default=115200, help="波特率")
     ap.add_argument("--dir", default=None, help="指定会话输出目录")
     ap.add_argument("--sim", action="store_true", help="离线模拟模式")
