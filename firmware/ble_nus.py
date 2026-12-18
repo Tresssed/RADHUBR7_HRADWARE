@@ -12,6 +12,7 @@
 import json
 import struct
 import time
+import _thread
 
 try:
     import bluetooth
@@ -57,24 +58,30 @@ def _adv_payload(name=None, services=None):
 
 
 class BleNus:
-    """非阻塞 BLE NUS 透传服务（供 out.py 旁路推送与 main.py 接收控制命令）。"""
+    """非阻塞、线程安全的 BLE NUS 透传服务（供 out.py 旁路推送与 main.py 接收控制命令）。"""
 
-    def __init__(self, name="R7-01", p60_ms=330, t60_ms=330, a60_ms=500, max_pts=10):
+    def __init__(self, name="R7-01", d_ms=200, pwr_ms=500, p60_ms=350, t60_ms=350, a60_ms=1000, max_pts=8):
         self.ok = False
         self.name = str(name or "R7-01")[:18]
+        self.d_ms = int(d_ms)
+        self.pwr_ms = int(pwr_ms)
         self.p60_ms = int(p60_ms)
         self.t60_ms = int(t60_ms)
         self.a60_ms = int(a60_ms)
         self.max_pts = int(max_pts)
 
+        self._lock = _thread.allocate_lock()
         self._ble = None
         self._tx_h = None
         self._rx_h = None
         self._conns = set()
         self._mtu = 20
         self._conn_ms = 0
+        self._last_tx_ms = 0
         self._rx_buf = bytearray()
         self._rx_lines = []
+        self._last_d = 0
+        self._last_pwr = 0
         self._last_p60 = 0
         self._last_t60 = 0
         self._last_a60 = 0
@@ -132,10 +139,7 @@ class BleNus:
             self._conns.add(conn_handle)
             self._mtu = 20
             self._conn_ms = time.ticks_ms()
-            try:
-                self._ble.gattc_exchange_mtu(conn_handle)
-            except Exception:
-                pass
+            # 不在从机侧主动发起 gattc_exchange_mtu，避免与 PC BlueZ 并发 MTU 协商冲突断连
         elif event == _IRQ_CENTRAL_DISCONNECT:
             conn_handle, _, _ = data
             self._conns.discard(conn_handle)
@@ -178,16 +182,23 @@ class BleNus:
         self._rx_lines = []
         return out
 
-    def _slim_obj(self, obj):
+    def _slim_obj(self, obj, now):
         t = obj.get("t")
-        now = time.ticks_ms()
         if t == "d":
+            if time.ticks_diff(now, self._last_d) < self.d_ms:
+                return None
+            self._last_d = now
             if "f" in obj:
                 slim = {}
                 for k, v in obj.items():
                     if k != "f":
                         slim[k] = v
                 return slim
+            return obj
+        if t == "pwr":
+            if time.ticks_diff(now, self._last_pwr) < self.pwr_ms:
+                return None
+            self._last_pwr = now
             return obj
         if t == "p60":
             if time.ticks_diff(now, self._last_p60) < self.p60_ms:
@@ -223,37 +234,51 @@ class BleNus:
     def send_obj(self, obj, seq):
         if not self.ok or not self._conns:
             return
-        # 连接后前 250 ms 等待 MTU 协商完成，避免按 20 B 小包塞满 NimBLE 缓冲
-        if self._mtu < 100 and time.ticks_diff(time.ticks_ms(), self._conn_ms) < 250:
+        now = time.ticks_ms()
+        # 连接后前 400 ms 等待主机完成 MTU 协商与 CCCD 订阅
+        if self._mtu < 100 and time.ticks_diff(now, self._conn_ms) < 400:
             return
-        slim = self._slim_obj(obj)
-        if slim is None:
+        t = obj.get("t")
+        # 高频遥测帧间隔至少 18 ms，避免瞬时突发塞爆 NimBLE TX mbuf 导致断连
+        urgent = t in ("ctl", "pong", "sys", "cfg", "cfg60", "area60", "cell", "err", "warn")
+        if not urgent and time.ticks_diff(now, self._last_tx_ms) < 18:
             return
+        if not self._lock.acquire(0):
+            # 另一线程（如 4G 线程）正在发 BLE 时，高频帧直接跳过不阻塞
+            if not urgent:
+                return
+            self._lock.acquire()
         try:
-            s = json.dumps(slim)
-            if len(s) > 2 and s[0] == "{":
-                payload = ('{"seq":%d,%s\n' % (seq, s[1:])).encode("utf-8")
-            else:
-                payload = (s + "\n").encode("utf-8")
-        except Exception:
-            return
-        step = self._mtu if self._mtu >= 20 else 20
-        n = len(payload)
-        for conn in list(self._conns):
-            pos = 0
-            failed = False
-            while pos < n:
-                end = pos + step
-                try:
-                    self._ble.gatts_notify(conn, self._tx_h, payload[pos:end])
-                except Exception:
-                    self.tx_drops += 1
-                    failed = True
-                    break
-                pos = end
-            if failed and pos > 0:
-                # 补发换行分隔，避免把下一帧拼到半截 JSON 上
-                try:
-                    self._ble.gatts_notify(conn, self._tx_h, b"\n")
-                except Exception:
-                    pass
+            slim = self._slim_obj(obj, now)
+            if slim is None:
+                return
+            try:
+                s = json.dumps(slim)
+                if len(s) > 2 and s[0] == "{":
+                    payload = ('{"seq":%d,%s\n' % (seq, s[1:])).encode("utf-8")
+                else:
+                    payload = (s + "\n").encode("utf-8")
+            except Exception:
+                return
+            step = self._mtu if self._mtu >= 20 else 20
+            n = len(payload)
+            for conn in list(self._conns):
+                pos = 0
+                failed = False
+                while pos < n:
+                    end = pos + step
+                    try:
+                        self._ble.gatts_notify(conn, self._tx_h, payload[pos:end])
+                    except Exception:
+                        self.tx_drops += 1
+                        failed = True
+                        break
+                    pos = end
+                if failed and pos > 0:
+                    try:
+                        self._ble.gatts_notify(conn, self._tx_h, b"\n")
+                    except Exception:
+                        pass
+            self._last_tx_ms = time.ticks_ms()
+        finally:
+            self._lock.release()

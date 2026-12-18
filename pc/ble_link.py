@@ -218,6 +218,9 @@ class BleReader(threading.Thread):
                         await client.stop_notify(NUS_TX_UUID)
                     except Exception:
                         pass
+                if not self.stop_event.is_set() and disconnected.is_set():
+                    self._put({"t": "_link", "ok": False, "msg": "BLE 链路断开，正在自动重连…"})
+                    await asyncio.sleep(0.5)
             except Exception as exc:
                 msg = str(exc) or repr(exc)
                 if msg != last_err:
