@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>RADARHUB R7 超紧凑三明治双雷达侧装 · 3D 建模</title>
+<title>RADARHUB R7 1:1 严格尺寸精细 3D CAD 装配体</title>
 <style>
   :root {
-    --bg: #0b0f17;
-    --panel: rgba(15, 20, 30, 0.86);
+    --bg: #090d14;
+    --panel: rgba(13, 18, 28, 0.90);
     --border: rgba(148, 163, 184, 0.22);
     --text: #e6edf3;
     --muted: #94a3b8;
@@ -18,7 +18,8 @@
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body {
     width: 100%; height: 100%; overflow: hidden;
-    background: var(--bg); color: var(--text);
+    background: radial-gradient(circle at 48% 36%, #152036 0%, #080b11 76%);
+    color: var(--text);
     font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Segoe UI", Roboto, sans-serif;
     font-size: 12px;
   }
@@ -26,13 +27,12 @@
   canvas { display: block; width: 100%; height: 100%; cursor: grab; }
   canvas:active { cursor: grabbing; }
 
-  /* 顶部极简胶囊栏：不挡 3D 主视口 */
   .topbar {
     position: fixed; top: 10px; left: 10px; z-index: 12;
-    display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
-    background: var(--panel); backdrop-filter: blur(10px);
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    background: var(--panel); backdrop-filter: blur(12px);
     border: 1px solid var(--border); border-radius: 10px;
-    padding: 7px 12px; box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+    padding: 7px 12px; box-shadow: 0 8px 28px rgba(0,0,0,0.55);
   }
   .topbar h1 { font-size: 13.5px; font-weight: 700; white-space: nowrap; }
   .pill {
@@ -43,38 +43,35 @@
   .pill.green { background: rgba(34, 197, 94, 0.14); color: var(--green); border-color: rgba(34, 197, 94, 0.32); }
   .pill.amber { background: rgba(245, 158, 11, 0.14); color: var(--amber); border-color: rgba(245, 158, 11, 0.32); }
 
-  /* 右上角折叠开关 */
   .dock-toggle {
     position: fixed; top: 10px; right: 10px; z-index: 14;
     background: var(--panel); color: var(--text);
     border: 1px solid var(--border); border-radius: 8px;
     padding: 7px 11px; font-size: 12px; font-weight: 600; cursor: pointer;
-    backdrop-filter: blur(10px);
+    backdrop-filter: blur(12px);
   }
   .dock-toggle:hover { border-color: var(--accent); color: #fff; }
 
-  /* 右侧紧凑可折叠工具抽屉 */
   .drawer {
-    position: fixed; top: 48px; right: 10px; bottom: 48px; width: 256px; z-index: 12;
-    background: var(--panel); backdrop-filter: blur(10px);
+    position: fixed; top: 48px; right: 10px; bottom: 52px; width: 292px; z-index: 12;
+    background: var(--panel); backdrop-filter: blur(12px);
     border: 1px solid var(--border); border-radius: 10px;
     padding: 11px; overflow-y: auto;
-    display: flex; flex-direction: column; gap: 10px;
-    box-shadow: 0 10px 28px rgba(0,0,0,0.5);
+    display: flex; flex-direction: column; gap: 9px;
+    box-shadow: 0 12px 32px rgba(0,0,0,0.58);
     transition: transform 0.2s ease, opacity 0.2s ease;
   }
-  .drawer.collapsed { transform: translateX(280px); opacity: 0; pointer-events: none; }
+  .drawer.collapsed { transform: translateX(320px); opacity: 0; pointer-events: none; }
 
-  .sec { font-size: 10.5px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.7px; margin-bottom: 5px; }
+  .sec { font-size: 10.5px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.7px; margin-bottom: 4px; }
   .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
-  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
   button {
     background: rgba(255,255,255,0.06); color: var(--text);
     border: 1px solid var(--border); border-radius: 7px;
-    padding: 6px 7px; font-size: 11.5px; cursor: pointer; transition: 0.15s;
+    padding: 6px 8px; font-size: 11.5px; cursor: pointer; transition: 0.15s;
   }
-  button:hover { background: rgba(56, 189, 248, 0.16); border-color: rgba(56, 189, 248, 0.45); }
-  button.active { background: rgba(56, 189, 248, 0.25); border-color: var(--accent); color: #fff; font-weight: 600; }
+  button:hover { background: rgba(56, 189, 248, 0.18); border-color: rgba(56, 189, 248, 0.5); }
+  button.active { background: rgba(56, 189, 248, 0.28); border-color: var(--accent); color: #fff; font-weight: 600; }
   button.primary {
     background: linear-gradient(135deg, #0284c7, #2563eb);
     border-color: #38bdf8; color: #fff; font-weight: 600; width: 100%; padding: 8px;
@@ -86,34 +83,37 @@
 
   .tog {
     display: flex; align-items: center; justify-content: space-between;
-    padding: 4px 7px; border-radius: 6px; background: rgba(255,255,255,0.03);
-    cursor: pointer; user-select: none; margin-bottom: 4px;
+    padding: 4px 7px; border-radius: 6px; background: rgba(255,255,255,0.035);
+    cursor: pointer; user-select: none; margin-bottom: 3px;
   }
   .tog input { accent-color: var(--accent); }
 
-  .card {
-    background: rgba(0,0,0,0.28); border: 1px solid var(--border);
-    border-radius: 7px; padding: 8px; line-height: 1.55; color: #cbd5e1;
+  .dim-table {
+    width: 100%; border-collapse: collapse; font-size: 10.6px;
+    background: rgba(0,0,0,0.32); border: 1px solid var(--border); border-radius: 6px; overflow: hidden;
   }
-  .card b { color: #fff; }
-  .mono { font-family: ui-monospace, Menlo, monospace; color: #7dd3fc; font-size: 11px; }
+  .dim-table th, .dim-table td {
+    padding: 3.5px 6px; text-align: left; border-bottom: 1px solid rgba(148,163,184,0.12);
+  }
+  .dim-table th { color: var(--accent); background: rgba(56,189,248,0.08); font-weight: 600; }
+  .dim-table td:last-child { font-family: ui-monospace, Menlo, monospace; color: #93c5fd; white-space: nowrap; }
 
-  /* 底部极简快捷栏：视角 + 爆炸滑块常驻，抽屉折叠也能直接玩 */
   .bottombar {
     position: fixed; bottom: 10px; left: 50%; transform: translateX(-50%); z-index: 12;
-    display: flex; align-items: center; gap: 6px;
-    background: var(--panel); backdrop-filter: blur(10px);
+    display: flex; align-items: center; gap: 5px;
+    background: var(--panel); backdrop-filter: blur(12px);
     border: 1px solid var(--border); border-radius: 10px;
-    padding: 6px 10px; box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+    padding: 6px 10px; box-shadow: 0 8px 28px rgba(0,0,0,0.55);
   }
   .bottombar .sep { width: 1px; height: 18px; background: var(--border); margin: 0 3px; }
 
   .label-3d {
     position: fixed; pointer-events: none; z-index: 5;
     transform: translate(-50%, -50%);
-    background: rgba(11, 15, 23, 0.85); color: #f8fafc;
+    background: rgba(9, 13, 20, 0.88); color: #f8fafc;
     border: 1px solid rgba(56, 189, 248, 0.55); border-radius: 5px;
-    padding: 2px 6px; font-size: 10.5px; white-space: nowrap;
+    padding: 2px 7px; font-size: 10.5px; white-space: nowrap;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.5);
   }
   .label-3d.amber { border-color: rgba(245, 158, 11, 0.65); color: #fde68a; }
   .label-3d.green { border-color: rgba(34, 197, 94, 0.65); color: #bbf7d0; }
@@ -123,71 +123,81 @@
 <div id="canvas-wrap"></div>
 
 <div class="topbar">
-  <h1>R7 超紧凑背靠背三明治侧装 · 136 × 70 × 34 mm</h1>
-  <span class="pill green">体积 323 cm³（较 L 型底座缩减 84.5%）</span>
-  <span class="pill amber">24G↔60G 紧耦合共面 34.5 mm</span>
-  <span class="pill">4G 垂直背挂 + 屏蔽中板</span>
+  <h1>RADARHUB R7 1:1 严格尺寸精细 3D CAD · 全电源/USB/SIM 开孔</h1>
+  <span class="pill green">43 颗元件逐坐标还原 (PCB1_1.epcb2)</span>
+  <span class="pill amber">全预留: ESP双Type-C · R7 J1 · 4G DC005+双Type-C+SIM</span>
+  <span class="pill">拱桥走线底座 (直插电源线不顶桌)</span>
 </div>
 
-<button id="dock-toggle" class="dock-toggle">控制面板 ▾</button>
+<button id="dock-toggle" class="dock-toggle">控制与 1:1 尺寸表 ▾</button>
 
 <div id="drawer" class="drawer">
   <div>
-    <div class="sec">安装模式</div>
+    <div class="sec">安装形态</div>
     <div class="grid2">
-      <button id="mode-desk" class="active">极简双支脚</button>
-      <button id="mode-clamp">隔板侧夹</button>
+      <button id="mode-desk" class="active">拱桥穿线底座</button>
+      <button id="mode-clamp">隔板侧夹具</button>
     </div>
   </div>
-
   <div class="srow">
-    <div class="shead"><span>五层三明治爆炸图</span><span id="explode-val">0%</span></div>
+    <div class="shead"><span>五层装配爆炸视图</span><span id="explode-val">0%</span></div>
     <input id="explode" type="range" min="0" max="100" value="0">
   </div>
-
   <div class="srow">
-    <div class="shead"><span>4G 折叠天线展开角</span><span id="ant-val">0° (直立)</span></div>
+    <div class="shead"><span>YECT011W1AM 桨叶天线折叠</span><span id="ant-val">0° (直立)</span></div>
     <input id="ant-angle" type="range" min="0" max="90" value="0">
   </div>
-
   <div class="srow">
-    <div class="shead"><span>前倾微俯角</span><span id="tilt-val">0°</span></div>
+    <div class="shead"><span>整机前倾微俯角</span><span id="tilt-val">0°</span></div>
     <input id="tilt" type="range" min="0" max="12" value="0">
   </div>
-
   <div>
-    <div class="sec">图层开关</div>
-    <label class="tog"><span>±60° 双雷达视场 (FOV)</span><input id="tog-fov" type="checkbox" checked></label>
-    <label class="tog"><span>极短 U 型走线</span><input id="tog-cables" type="checkbox" checked></label>
-    <label class="tog"><span>中板铜箔 EMI 屏蔽层</span><input id="tog-shield" type="checkbox" checked></label>
+    <div class="sec">图层与透视</div>
+    <label class="tog"><span>外观前/后盖闭合 (取消看内部)</span><input id="tog-cover" type="checkbox" checked></label>
+    <label class="tog"><span>外部电源/USB-C 插头示意</span><input id="tog-plugs" type="checkbox" checked></label>
+    <label class="tog"><span>内部线束 (4+2空+2 杜邦头)</span><input id="tog-cables" type="checkbox" checked></label>
+    <label class="tog"><span>±60° 双雷达波束锥 (FOV)</span><input id="tog-fov" type="checkbox"></label>
+    <label class="tog"><span>中板铜箔 EMI 屏蔽片</span><input id="tog-shield" type="checkbox" checked></label>
+    <label class="tog"><span>CAD 倒角轮廓线</span><input id="tog-edges" type="checkbox"></label>
     <label class="tog"><span>外壳 X-Ray 透视</span><input id="tog-xray" type="checkbox"></label>
-    <label class="tog"><span>尺寸与部件标注</span><input id="tog-labels" type="checkbox" checked></label>
+    <label class="tog"><span>接口与尺寸悬浮标签</span><input id="tog-labels" type="checkbox" checked></label>
   </div>
-
-  <button id="btn-stl" class="primary">导出超紧凑支架 (.STL)</button>
-
-  <div class="card">
-    <div class="sec">极高密度五层叠装结构</div>
-    <b>① 前层 (Z=+4..+14 mm)</b>：R7 主板 (<span class="mono">93×64</span>) 竖装左区，24G 固定朝前；60G (<span class="mono">35×35</span>) 紧贴右侧共面卡槽，两雷达中心距 <span class="mono">34.5 mm</span>（边缘净距 11 mm）。<br>
-    <b>② 屏蔽中板 (Z=-2..+2 mm)</b>：<span class="mono">4 mm</span> 骨架 + 接地铜/铝箔屏蔽片，隔绝前后射频串扰，免去 110 mm 空气占位。<br>
-    <b>③ 后层 (Z=-20..-4 mm)</b>：UniKnect 4G (<span class="mono">88×56</span>) <b>垂直背靠背</b>倒挂在中板背面，总厚度仅 <span class="mono">34 mm</span>。<br>
-    <b>④ 极短走线</b>：60G 飞线穿中板槽仅 <span class="mono">18 mm</span>；4G 排线沿左侧 180° 折返直插背面。<br>
-    <b>⑤ 散热与维护</b>：顶部/底部全贯通对流风道直吹 <span class="mono">U2 LM1085</span>，左侧直露 ESP32 USB-C 与按键。
+  <button id="btn-stl" class="primary">导出 1:1 全开孔外壳 (.STL)</button>
+  <div>
+    <div class="sec">手册与 PCB 严格核验尺寸 + 全部电源开孔</div>
+    <table class="dim-table">
+      <tr><th>部件 / 电源开孔</th><th>核验尺寸 (mm)</th></tr>
+      <tr><td>RADARHUB_R7 (四角M3)</td><td>93.0×64.0 (孔85×56)</td></tr>
+      <tr><td>ESP32-S3-DevKitC</td><td>28.0×63.0 (高11.0)</td></tr>
+      <tr><td>24G HLK-LD2410S</td><td>20.0×20.0×1.2 蓝板</td></tr>
+      <tr><td>60G HLK-LD6002B</td><td>23.0×25.0×1.0 绿板</td></tr>
+      <tr><td>60G 10P转接+杜邦头</td><td>26.0×11.5 + 14.0母头</td></tr>
+      <tr><td>U2 LM1085 + C2/C10</td><td>TO-220立装 / Ø6.3×11</td></tr>
+      <tr><td>UniKnect Gen1 Pro</td><td>72.0×100.0×1.6 竖装</td></tr>
+      <tr><td>Quectel EC200U-CN</td><td>28.0×31.0×2.4</td></tr>
+      <tr><td>[底孔1] ESP 双Type-C口</td><td>26.0 × 10.5 (底部左前)</td></tr>
+      <tr><td>[底孔2] R7 J1 5V电源孔</td><td>10.0 × 9.0 (底部中前)</td></tr>
+      <tr><td>[底孔3] 4G J201 DC005圆口</td><td>11.5 × 13.0 (底部左后)</td></tr>
+      <tr><td>[底孔4] 4G J403 Type-C供口</td><td>12.0 × 7.5 (底部中后)</td></tr>
+      <tr><td>[底孔5] USIM1 Nano卡槽口</td><td>17.5 × 4.5 (免拆壳换卡)</td></tr>
+      <tr><td>[侧孔6] 4G J401 Type-C+开关</td><td>12.5×7.5 + S201拨窗</td></tr>
+      <tr><td>[顶孔7] 3×SMA 天线孔</td><td>3× Ø7.0 (主/GNSS/WiFi)</td></tr>
+    </table>
   </div>
 </div>
 
 <div class="bottombar">
   <button data-view="iso" class="active">等轴测</button>
-  <button data-view="front">正面(双雷达)</button>
-  <button data-view="rear">背面(4G叠层)</button>
-  <button data-view="side">侧面(34mm厚)</button>
-  <button data-view="top">俯视</button>
+  <button data-view="front">正面(双雷达窗)</button>
+  <button data-view="bottom">仰视(底部5大电源/USB孔)</button>
+  <button data-view="rear">背面(UniKnect)</button>
+  <button data-view="left">左侧(J401+开关孔)</button>
   <div class="sep"></div>
+  <button id="quick-cover">拆下/合上前后盖</button>
   <button id="quick-explode">一键爆炸/合拢</button>
 </div>
 
 <div id="labels-layer"></div>
-
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
 <script>
 (function() {
@@ -195,53 +205,259 @@
     document.body.innerHTML = "<div style='padding:40px;color:#fff'>Three.js 加载失败，请检查网络后刷新。</div>";
     return;
   }
-
-  // ---------- 1. Scene / Camera / Renderer ----------
+  // ---------- 1. Studio PBR Renderer, Softbox EnvMap & Lighting ----------
   const wrap = document.getElementById("canvas-wrap");
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x0b0f17);
-  scene.fog = new THREE.Fog(0x0b0f17, 360, 1000);
 
-  const camera = new THREE.PerspectiveCamera(40, window.innerWidth / window.innerHeight, 0.5, 1500);
-  const renderer = new THREE.WebGLRenderer({ antialias: true });
+  const camera = new THREE.PerspectiveCamera(36, window.innerWidth / window.innerHeight, 0.5, 1900);
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.setSize(window.innerWidth, window.innerHeight);
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.18;
+  renderer.outputEncoding = THREE.sRGBEncoding;
   wrap.appendChild(renderer.domElement);
 
-  scene.add(new THREE.AmbientLight(0xdbeafe, 0.62));
-  const key = new THREE.DirectionalLight(0xffffff, 0.95);
-  key.position.set(130, 190, 160);
+  (function buildStudioEnv() {
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    const es = new THREE.Scene();
+    es.background = new THREE.Color(0x162134);
+    const panel = (w, h, col, x, y, z, rx, ry) => {
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h),
+        new THREE.MeshBasicMaterial({ color: col, side: THREE.DoubleSide }));
+      m.position.set(x, y, z); m.rotation.set(rx, ry, 0); es.add(m);
+    };
+    panel(260, 150, 0xffffff, 0, 165, 95, Math.PI / 3, 0);
+    panel(190, 120, 0x93c5fd, -170, 75, -80, 0, Math.PI / 3);
+    panel(190, 120, 0xfde68a, 170, 85, 75, 0, -Math.PI / 3);
+    panel(260, 260, 0x334155, 0, -120, 0, -Math.PI / 2, 0);
+    scene.environment = pmrem.fromScene(es, 0.035).texture;
+    pmrem.dispose();
+  })();
+
+  scene.add(new THREE.HemisphereLight(0xe0f2fe, 0x334155, 0.78));
+  const key = new THREE.DirectionalLight(0xfffbeb, 1.20);
+  key.position.set(150, 240, 200);
   key.castShadow = true;
   key.shadow.mapSize.set(2048, 2048);
-  const d = 140;
-  key.shadow.camera.left = -d; key.shadow.camera.right = d;
-  key.shadow.camera.top = d; key.shadow.camera.bottom = -d;
+  key.shadow.bias = -0.0003;
+  const sd = 175;
+  key.shadow.camera.left = -sd; key.shadow.camera.right = sd;
+  key.shadow.camera.top = sd; key.shadow.camera.bottom = -sd;
   scene.add(key);
 
-  const rim = new THREE.DirectionalLight(0x38bdf8, 0.45);
-  rim.position.set(-140, 80, -140);
-  scene.add(rim);
+  const fill = new THREE.DirectionalLight(0x38bdf8, 0.56);
+  fill.position.set(-170, 100, -160);
+  scene.add(fill);
 
-  const grid = new THREE.GridHelper(440, 44, 0x334155, 0x162032);
+  const underLight = new THREE.DirectionalLight(0x93c5fd, 0.48);
+  underLight.position.set(0, -140, 60); // Lights up bottom power cutouts clearly in bottom view!
+  scene.add(underLight);
+
+  const grid = new THREE.GridHelper(520, 52, 0x334155, 0x162032);
   scene.add(grid);
 
-  // ---------- 2. Materials ----------
-  const matShell = new THREE.MeshStandardMaterial({ color: 0x2a3444, roughness: 0.60, metalness: 0.15 });
-  const matShellDark = new THREE.MeshStandardMaterial({ color: 0x3b485e, roughness: 0.52, metalness: 0.22 });
-  const matCopper = new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.25, metalness: 0.90 });
-  const matPcbGreen = new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.45, metalness: 0.15 });
-  const matPcbDark = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.45, metalness: 0.25 });
-  const matEsp = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.50, metalness: 0.20 });
-  const matMetal = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.25, metalness: 0.85 });
-  const matGold = new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.26, metalness: 0.90 });
-  const matBrass = new THREE.MeshStandardMaterial({ color: 0xb45309, roughness: 0.35, metalness: 0.78 });
-  const matPlastic = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.72, metalness: 0.05 });
-  const matCap = new THREE.MeshStandardMaterial({ color: 0x2563eb, roughness: 0.35, metalness: 0.40 });
-  const matPartition = new THREE.MeshStandardMaterial({
-    color: 0x64748b, roughness: 0.85, transparent: true, opacity: 0.28
+  // ---------- 2. 1:1 Pixel-Mapped Datasheet PCB & Shield Textures ----------
+  function makeTex(w, h, fn) {
+    const cv = document.createElement("canvas");
+    cv.width = w; cv.height = h;
+    fn(cv.getContext("2d"), w, h);
+    const t = new THREE.CanvasTexture(cv);
+    t.encoding = THREE.sRGBEncoding;
+    t.anisotropy = 8;
+    return t;
+  }
+
+  // Exact 93.0 x 64.0 mm RADARHUB_R7 Top PCB (10 px = 1 mm; canvas y=0 is top y=64mm)
+  const texR7 = makeTex(930, 640, (c, w, h) => {
+    const py = mmY => h - mmY * 10;
+    c.fillStyle = "#0d6336"; c.fillRect(0, 0, w, h);
+    c.fillStyle = "rgba(22, 142, 76, 0.34)"; c.fillRect(24, 24, 882, 592);
+    c.strokeStyle = "rgba(52, 196, 115, 0.50)"; c.lineWidth = 3.2;
+    [[116,280,595,320],[370,200,780,205],[505,600,647,580],[610,240,812,310],[595,320,670,400]].forEach(([x1,y1,x2,y2]) => {
+      c.beginPath(); c.moveTo(x1, y1); c.lineTo((x1+x2)/2, y1); c.lineTo(x2, y2); c.stroke();
+    });
+    // 4x Exact Corner Ø3.2mm M3 Mounting Holes at (4,4), (89,4), (4,60), (89,60)
+    [[40, py(4)], [890, py(4)], [40, py(60)], [890, py(60)]].forEach(([hx, hy]) => {
+      c.fillStyle = "#cbd5e1"; c.beginPath(); c.arc(hx, hy, 28, 0, Math.PI * 2); c.fill();
+      c.fillStyle = "#090d14"; c.beginPath(); c.arc(hx, hy, 16, 0, Math.PI * 2); c.fill();
+    });
+    // TP1..TP4 Silver Test Points
+    c.fillStyle = "#e2e8f0"; c.font = "bold 11px monospace";
+    [["TP1",65.5,13],["TP2",70.5,13],["TP3",54.0,42.5],["TP4",53.5,11]].forEach(([lb,tx,ty]) => {
+      c.beginPath(); c.arc(tx*10, py(ty), 8, 0, Math.PI*2); c.fill();
+      c.fillText(lb, tx*10 - 11, py(ty) - 12);
+    });
+    c.strokeStyle = "rgba(241,245,249,0.85)"; c.lineWidth = 2.5;
+    c.strokeRect(98, py(62), 292, 550);
+    // JLCPCB 2D QR code block matching Photo 1
+    c.fillStyle = "#f8fafc"; c.fillRect(435, py(31), 54, 54);
+    c.fillStyle = "#0d6336";
+    for (let i = 0; i < 25; i++) if ((i * 7 + 3) % 3 === 0) c.fillRect(440 + (i%5)*9, py(30.5) + Math.floor(i/5)*9, 7, 7);
+    c.save(); c.translate(418, py(40)); c.rotate(-Math.PI / 2);
+    c.fillStyle = "#f8fafc"; c.font = "bold 16px monospace"; c.fillText("RADARHUB R7", 0, 0);
+    c.restore();
+    c.fillStyle = "#f8fafc"; c.font = "bold 13px monospace";
+    c.fillText("J2 LD2410S", 725, py(40.5));
+    c.fillText("J3 60G", 770, py(28.5));
+    c.fillText("J4 I2C", 765, py(13.5));
+    c.fillText("J1 5V", 430, py(12.5));
+    c.fillText("LM1085IT-3.3", 455, py(1.2));
+    c.fillText("AO4407", 555, py(14.8));
+    c.fillText("U3 INA219", 555, py(28.8));
+    c.fillText("U4", 658, py(21.0));
+    c.fillText("C10", 512, py(55.5));
+    c.fillText("C2", 635, py(12.2));
+    c.fillText("D1", 702, py(6.5));
+    c.fillText("JP1", 408, py(7.5));
+    c.fillText("J6", 28, py(51.5));
+    c.fillText("J8", 52, py(26.2));
   });
+
+  // Exact 20.0 x 20.0 mm HLK-LD2410S Dark-Blue PCB (Datasheet Fig 3-1 & Fig 6-1)
+  const tex24G = makeTex(400, 400, (c, w, h) => {
+    c.fillStyle = "#102a52"; c.fillRect(0, 0, w, h);
+    c.fillStyle = "#e5b546"; c.strokeStyle = "#e5b546"; c.lineWidth = 7;
+    c.fillRect(22, 22, 128, 128);
+    c.fillRect(218, 250, 128, 128);
+    c.beginPath(); c.moveTo(150, 86); c.lineTo(195, 86); c.lineTo(195, 165); c.stroke();
+    c.beginPath(); c.moveTo(282, 250); c.lineTo(282, 215); c.lineTo(235, 215); c.stroke();
+    for (let r = 0; r < 3; r++) for (let k = 0; k < 2; k++) {
+      c.fillStyle = "#cbd5e1"; c.fillRect(36 + k * 42, 235 + r * 38, 28, 18);
+      c.fillStyle = "#78350f"; c.fillRect(42 + k * 42, 237 + r * 38, 16, 14);
+    }
+    ["3V3","GND","OT1","RX","OT2"].forEach((lb, i) => {
+      const px = 78 + i * 51;
+      c.fillStyle = "#eab308"; c.beginPath(); c.arc(px, 368, 13, 0, Math.PI * 2); c.fill();
+      c.fillStyle = "#090d14"; c.beginPath(); c.arc(px, 368, 6, 0, Math.PI * 2); c.fill();
+      c.fillStyle = "#e2e8f0"; c.font = "bold 14px monospace"; c.fillText(lb, px - 14, 344);
+    });
+    c.fillStyle = "#f8fafc"; c.font = "bold 18px monospace"; c.fillText("HLK-LD2410S", 210, 60);
+  });
+
+  // Exact 23.0 x 25.0 mm HLK-LD6002B Green PCB (Datasheet Page 4 & 5)
+  const tex60G = makeTex(460, 500, (c, w, h) => {
+    c.fillStyle = "#0f6a38"; c.fillRect(0, 0, w, h);
+    [[25, 25, 15], [435, 25, 15], [435, 475, 13]].forEach(([cx, cy, r]) => {
+      c.fillStyle = "#eab308"; c.beginPath(); c.arc(cx, cy, r + 6, 0, Math.PI * 2); c.fill();
+      c.fillStyle = "#090d14"; c.beginPath(); c.arc(cx, cy, r, 0, Math.PI * 2); c.fill();
+    });
+    c.fillStyle = "#e5b84b";
+    c.fillRect(210, 18, 200, 188);
+    c.fillRect(18, 178, 175, 224);
+    c.fillStyle = "#92400e";
+    c.fillRect(262, 82, 34, 34); c.fillRect(326, 82, 34, 34);
+    c.fillRect(277, 116, 6, 56); c.fillRect(341, 116, 6, 56);
+    c.fillRect(76, 232, 34, 34); c.fillRect(76, 308, 34, 34);
+    c.fillStyle = "#f8fafc"; c.font = "bold 14px monospace";
+    c.fillText("SWDIO  RST", 275, 330); c.fillText("MISO CLK SWCLK", 240, 365);
+    ["3V3","GND","P19","TX2","AIO1","SCL0","TX0","RX0"].forEach((lb, i) => {
+      const px = 90 + i * 40;
+      c.fillStyle = "#eab308"; c.beginPath(); c.arc(px, 474, 12, 0, Math.PI * 2); c.fill();
+      c.fillStyle = "#090d14"; c.beginPath(); c.arc(px, 474, 6, 0, Math.PI * 2); c.fill();
+    });
+  });
+
+  // Exact 72.0 x 100.0 mm Vertical UniKnect Gen1 Pro Matte-Black PCB (Datasheet Fig 2!)
+  const texUni = makeTex(720, 1000, (c, w, h) => {
+    c.fillStyle = "#141820"; c.fillRect(0, 0, w, h);
+    c.strokeStyle = "rgba(226,232,240,0.50)"; c.lineWidth = 2.5;
+    c.strokeRect(12, 12, w - 24, h - 24);
+    [[38, 38], [682, 38], [38, 962], [682, 962]].forEach(([hx, hy]) => {
+      c.fillStyle = "#cbd5e1"; c.beginPath(); c.arc(hx, hy, 30, 0, Math.PI * 2); c.fill();
+      c.fillStyle = "#090d14"; c.beginPath(); c.arc(hx, hy, 16, 0, Math.PI * 2); c.fill();
+    });
+    c.fillStyle = "#e2e8f0"; c.font = "bold 16px monospace";
+    c.fillText("MAIN_ANT     GNSS     WF_SCAN", 120, 62);
+    c.fillText("QADP-EC200U-Arduino V1.1", 150, 465);
+    c.fillText("J201(DC5V)  J403(USB)  USIM1", 110, 955);
+  });
+
+  const texEspShield = makeTex(256, 280, (c, w, h) => {
+    c.fillStyle = "#cbd5e1"; c.fillRect(0, 0, w, h);
+    c.strokeStyle = "#64748b"; c.lineWidth = 6; c.strokeRect(8, 8, w - 16, h - 16);
+    c.fillStyle = "#334155"; c.font = "bold 21px monospace"; c.fillText("ESP32-S3", 32, 62);
+    c.font = "17px monospace"; c.fillText("WROOM-1", 32, 88); c.fillText("CE  N16R8", 32, 118);
+    c.fillStyle = "#1e293b"; c.fillRect(142, 150, 82, 82);
+  });
+
+  const tex4GShield = makeTex(280, 310, (c, w, h) => {
+    c.fillStyle = "#d1d5db"; c.fillRect(0, 0, w, h);
+    c.strokeStyle = "#6b7280"; c.lineWidth = 6; c.strokeRect(8, 8, w - 16, h - 16);
+    c.fillStyle = "#1f2937"; c.font = "bold 23px monospace"; c.fillText("QUECTEL", 28, 62);
+    c.font = "bold 21px monospace"; c.fillText("EC200U-CN", 28, 96);
+    c.font = "15px monospace"; c.fillText("LTE Cat.1", 28, 126);
+    c.fillRect(162, 185, 86, 86);
+  });
+  // ---------- 3. PBR Materials & Precision Extruded CAD Wall Builders ----------
+  const matShell = new THREE.MeshStandardMaterial({ color: 0x2b3546, roughness: 0.50, metalness: 0.15 });
+  const matShellDark = new THREE.MeshStandardMaterial({ color: 0x1d2532, roughness: 0.56, metalness: 0.16 });
+  const matPortRim = new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.40, metalness: 0.25 });
+  const matCopper = new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.22, metalness: 0.92 });
+  const matPcbEdge = new THREE.MeshStandardMaterial({ color: 0x0c4a2a, roughness: 0.55, metalness: 0.10 });
+  const matPcbBlueEdge = new THREE.MeshStandardMaterial({ color: 0x0d2244, roughness: 0.50, metalness: 0.12 });
+  const matR7Face = new THREE.MeshStandardMaterial({ map: texR7, roughness: 0.35, metalness: 0.12 });
+  const mat24Face = new THREE.MeshStandardMaterial({ map: tex24G, roughness: 0.26, metalness: 0.36 });
+  const mat60Face = new THREE.MeshStandardMaterial({ map: tex60G, roughness: 0.26, metalness: 0.36 });
+  const matUniFace = new THREE.MeshStandardMaterial({ map: texUni, roughness: 0.42, metalness: 0.16 });
+  const matEspFace = new THREE.MeshStandardMaterial({ map: texEspShield, roughness: 0.24, metalness: 0.86 });
+  const mat4GFace = new THREE.MeshStandardMaterial({ map: tex4GShield, roughness: 0.24, metalness: 0.86 });
+  const matPcbDark = new THREE.MeshStandardMaterial({ color: 0x151b26, roughness: 0.44, metalness: 0.20 });
+  const matMetal = new THREE.MeshStandardMaterial({ color: 0xdbe4ee, roughness: 0.20, metalness: 0.90 });
+  const matGold = new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.20, metalness: 0.92 });
+  const matBrass = new THREE.MeshStandardMaterial({ color: 0xc8821a, roughness: 0.28, metalness: 0.88 });
+  const matWhiteJst = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.50, metalness: 0.05 });
+  const matLimeJst = new THREE.MeshStandardMaterial({ color: 0x4ade80, roughness: 0.45, metalness: 0.05 }); // Real neon-green J4!
+  const matPlastic = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.64, metalness: 0.08 });
+  const matWhitePlug = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.38, metalness: 0.05 });
+  const matCapBlack = new THREE.MeshStandardMaterial({ color: 0x18181b, roughness: 0.34, metalness: 0.30 });
+  const matPartition = new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.85, transparent: true, opacity: 0.25 });
+
+  const cadEdgeLines = [];
+  const matEdgeLine = new THREE.LineBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.45 });
+  function attachEdges(mesh) {
+    const ln = new THREE.LineSegments(new THREE.EdgesGeometry(mesh.geometry, 26), matEdgeLine);
+    ln.visible = false; mesh.add(ln); cadEdgeLines.push(ln);
+  }
+
+  function roundedShape(w, h, r) {
+    const s = new THREE.Shape();
+    const x = -w / 2, y = -h / 2;
+    const rr = Math.max(0.05, Math.min(r, w / 2 - 0.05, h / 2 - 0.05));
+    s.moveTo(x + rr, y);
+    s.lineTo(x + w - rr, y); s.quadraticCurveTo(x + w, y, x + w, y + rr);
+    s.lineTo(x + w, y + h - rr); s.quadraticCurveTo(x + w, y + h, x + w - rr, y + h);
+    s.lineTo(x + rr, y + h); s.quadraticCurveTo(x, y + h, x, y + h - rr);
+    s.lineTo(x, y + rr); s.quadraticCurveTo(x, y, x + rr, y);
+    return s;
+  }
+
+  function addPlateWithHoles(parent, w, h, thick, r, bevel, mat, holes, pos, rot) {
+    const shape = roundedShape(w, h, r);
+    (holes || []).forEach(([hx, hy, hw, hh]) => {
+      const p = new THREE.Path();
+      p.moveTo(hx - hw / 2, hy - hh / 2);
+      p.lineTo(hx + hw / 2, hy - hh / 2);
+      p.lineTo(hx + hw / 2, hy + hh / 2);
+      p.lineTo(hx - hw / 2, hy + hh / 2);
+      p.closePath();
+      shape.holes.push(p);
+    });
+    const d = Math.max(0.2, thick - bevel * 2);
+    const geo = new THREE.ExtrudeGeometry(shape, {
+      depth: d, bevelEnabled: bevel > 0, bevelThickness: bevel, bevelSize: bevel, bevelSegments: 2, curveSegments: 8
+    });
+    geo.translate(0, 0, -d / 2);
+    const m = new THREE.Mesh(geo, mat);
+    if (rot) m.rotation.set(rot[0], rot[1], rot[2]);
+    m.position.set(pos[0], pos[1], pos[2]);
+    m.castShadow = true; m.receiveShadow = true;
+    attachEdges(m);
+    parent.add(m);
+    return m;
+  }
 
   function box(parent, w, h, d, mat, x, y, z, shadow = true) {
     const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
@@ -251,268 +467,370 @@
     return m;
   }
 
-  // ---------- 3. Ultra-Compact Coordinate System (1 unit = 1 mm) ----------
-  // Total outer chassis: 136 mm (W: -68..+68) x 70 mm (H: 3..73) x 34 mm (D: -20..+14)
-  // Front bay (Z > 0):
-  //   R7 PCB (93 x 64 x 1.6) at x: -65 .. +28 (center -18.5), y: 6 .. 70 (center 38), z = +6.8 (4mm standoffs from z=+2)
-  //   -> J2 (24G) local (78.0, 43.5) -> x = -65 + 78.0 = +13.0, y = 6 + 43.5 = 49.5, antenna front z = +11.6
-  //   60G LD6002B (35 x 35 x 1.6) tucked tightly right beside R7:
-  //   -> x: +31 .. +66 (center +48.5 -> 53mm? wait: +48.5 - (+13.0) = 35.5; let us place 60G at center +66? No, 24G is at x=+13,
-  //      60G right edge at +68 => center at +49.5 gives 36.5mm spacing, or shift R7 left to -68..+25 (24G at +10), 60G center at +50..+63!
-  //      Let us keep exact 53 mm center-to-center: R7 x: -68 .. +25 -> 24G at x = +10.0; 60G center at x = +63.0 (35mm wide -> +45.5 .. +80.5? Wait: 63-10=53!).
-  //      Wait: R7 right edge is +25, 60G left edge at +28 (3mm gap!) -> 60G center = +28 + 17.5 = +45.5 -> 24G(+10) to 60G(+45.5) = 35.5 mm!
-  //      Wait: 24G (24 GHz) and 60G (60 GHz) have ZERO mutual RF interference (different bands), so 36–53 mm is totally fine, and 53 mm fits in 148 mm OR 46 mm fits in 136 mm!
-  //      Let's place R7 at x: -65 .. +28 (24G at x = +13.0), 60G center at x = +48.5? Wait: +28 to +31 is 3mm wall, 60G is +31..+66 (center +48.5, outer shell +68).
-  //      Actually +48.5 - 13.0 = 35.5 mm edge-free, OR if we flip R7? No, keep R7 upright so J6/J8 are on the left edge!
-  //      Let's make total chassis 136 mm (x: -68 .. +68) with 24G at x=+10.0 (R7: -68..+25 -> wait: leave 2mm left wall -> R7: -66..+27, 24G at +12.0; 60G: +30..+65, center +47.5, total width 136 mm, center-to-center 35.5 mm — or 146 mm for 48 mm? Let's make R7 -66..+27, 60G +31..+66 -> center-to-center 36.5 mm, edge-to-edge 24G(+20) to 60G(+31) = 11 mm clear gap, zero overlap, ultra-compact 136×70×34 mm!).
-  //      Wait: earlier pill said "53 mm" — let's make the pill match the exact geometry (36.5 mm or 53 mm). Let's check: if 60G is at +47.5 (total width 136 mm), 47.5 - 12.0 = 35.5 mm; if we shift 60G right by 10mm (total width 146mm), still 146×70×34 = 347 cm³ (83% smaller!). Actually 136×70×34 mm with 36 mm center-to-center is EVEN tighter and cleaner — let's update the pill text to exact "36 mm 紧耦合共面" so every single number is 100% honest and exact!
+  function cyl(parent, rt, rb, h, seg, mat, x, y, z, rx = 0, rz = 0) {
+    const m = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, seg), mat);
+    m.rotation.set(rx, 0, rz);
+    m.position.set(x, y, z);
+    m.castShadow = true; m.receiveShadow = true;
+    parent.add(m);
+    return m;
+  }
 
+  // ---------- 4. Assembly Hierarchy (Elevated 28mm on Sleek Cable-Arch Base!) ----------
   const root = new THREE.Group();
   scene.add(root);
 
+  // Main enclosure body sits at y = 28..136 mm so bottom USB-C & DC005 power plugs have 28mm clear vertical space!
   const tiltPivot = new THREE.Group();
-  tiltPivot.position.set(0, 3, 0);
+  tiltPivot.position.set(0, 28, 0);
   root.add(tiltPivot);
 
-  const grpSpine = new THREE.Group();     // Central 4mm structural spine + outer slim rim + 60G cradle (STL)
-  const grpShield = new THREE.Group();    // Midplane EMI copper/Al foil shield sheet
-  const grpFeet = new THREE.Group();      // Mode A: 2x ultra-slim snap-on 48mm desk feet (STL)
-  const grpClamp = new THREE.Group();     // Mode B: Slim rear partition clip (STL)
-  const grpPartRef = new THREE.Group();   // Translucent partition ref
-  const grpFrontStandoffs = new THREE.Group();
-  const grpRearStandoffs = new THREE.Group();
-  const grpR7 = new THREE.Group();        // Front left: RADARHUB_R7 (93x64)
-  const grp24 = new THREE.Group();        // Front: 24G LD2410S fixed on J2
-  const grp60 = new THREE.Group();        // Front right: 60G LD6002B coplanar
-  const grp4G = new THREE.Group();        // Rear: UniKnect 4G vertical back-to-back (88x56)
-  const grpAntPivot = new THREE.Group();  // Folding 4G SMA antenna pivot
-  const grpCables = new THREE.Group();    // Ultra-short U-turn cables
+  const grpSpine = new THREE.Group();       // Outer 4 walls (with real port holes!) + internal spine + 60G cradle
+  const grpCoverFront = new THREE.Group();  // Snap-on front bezel (z = +24.5..+26.7)
+  const grpCoverRear = new THREE.Group();   // Snap-on ventilated rear cover (z = -22.8..-20.6)
+  const grpShield = new THREE.Group();      // Midplane copper EMI shield
+  const grpFeet = new THREE.Group();        // Mode A: 28mm U-Arch Cable-Pass-Through Stand
+  const grpClamp = new THREE.Group();       // Mode B: Library Partition Side-Clamp
+  const grpPartRef = new THREE.Group();
+  const grpStandoffs = new THREE.Group();   // 4x R7 M3x5 + 4x UniKnect M3x6 brass standoffs
+  const grpR7 = new THREE.Group();          // 93x64mm RADARHUB_R7 + all 43 exact components + ESP32-S3
+  const grp24 = new THREE.Group();          // 20x20x1.2mm HLK-LD2410S blue radar
+  const grp60 = new THREE.Group();          // 23x25x1.0mm HLK-LD6002B + 26x11.5 adapter + 6x Dupont plugs
+  const grp4G = new THREE.Group();          // 72x100x1.6mm Vertical UniKnect Gen1 Pro
+  const grpAntPivot = new THREE.Group();    // YECT011W1AM 115mm flat-paddle hinged 4G antenna
+  const grpCables = new THREE.Group();      // Internal harnesses (60G 4+2empty+2, 4G UART/CTL/I2C)
+  const grpPlugs = new THREE.Group();       // External power & USB-C plugs inserted through bottom/left holes!
   const grpFov = new THREE.Group();
 
-  tiltPivot.add(grpSpine, grpShield, grpFrontStandoffs, grpRearStandoffs,
-                grpR7, grp24, grp60, grp4G, grpCables, grpFov);
+  tiltPivot.add(grpSpine, grpCoverFront, grpCoverRear, grpShield, grpStandoffs,
+                grpR7, grp24, grp60, grp4G, grpCables, grpPlugs, grpFov);
   root.add(grpFeet, grpClamp, grpPartRef);
 
-  // ---------- 4. Central Structural Spine + Slim Perimeter Frame (136 x 70 x 34 mm) ----------
-  // Spine plane: z = -2 .. +2 (4 mm thick), x = -68 .. +68 (136 mm), y local = 0 .. 70 (world 3..73)
-  // Top & bottom slim rails with open thermal convection slots above/below U2
-  box(grpSpine, 136, 4, 24, matShell, 0, 68, -4);   // top hood (covers rear 4G, leaves front radar open)
-  box(grpSpine, 136, 4, 24, matShell, 0, 2, -4);    // bottom rail
-  // Right outer wall (wraps 60G bay)
-  box(grpSpine, 3, 70, 28, matShell, 66.5, 35, -2);
-  // Left outer wall (with open notch for ESP32 USB-C & J6/J8 180° ribbon wrap!)
-  box(grpSpine, 3, 20, 24, matShell, -66.5, 58, -4);
-  box(grpSpine, 3, 18, 24, matShell, -66.5, 11, -4);
+  // ---------- 5. 140 x 108 x 49.5 mm Shell with ALL 7 Real Power / USB / SIM / SMA Cutouts ----------
+  // Z range of 4 perimeter walls: z = -20.6 .. +24.5 (depth = 45.1 mm, center zC = +1.95 mm)
+  const zC = 1.95, wallD = 45.1;
 
-  // Central spine plate (z = -1.5 .. +1.5, 3mm thick) with U2 vent & J3 pass-through slot
-  box(grpSpine, 84, 46, 3, matShellDark, -22, 43, 0);   // behind R7 upper
-  box(grpSpine, 14, 18, 3, matShellDark, -57, 13, 0);   // behind R7 bottom-left
-  // U2 LM1085 vertical airflow louvers (x = -24 .. -4, y = 4..20)
-  for (let vx = -22; vx <= -6; vx += 5) {
-    box(grpSpine, 1.8, 16, 3, matShell, vx, 12, 0);
+  // 5A) BOTTOM WALL (y_local = 1.5, rotated rx = +PI/2 so shape X = world X, shape Y = world Z - zC!)
+  //   5 REAL THROUGH-HOLES for bottom connectors:
+  //     1. ESP32-S3 Dual Type-C (USB + UART): x = -40.7, z = +21.8  -> hole (-40.7, 21.8 - zC, 26.5, 10.5)
+  //     2. R7 J1 External 5V Wire Grommet:   x = -19.8, z = +13.5  -> hole (-19.8, 13.5 - zC, 10.0,  9.0)
+  //     3. UniKnect J201 DC-005 5V Jack:     x = -50.0, z = -14.6  -> hole (-50.0, -14.6 - zC, 11.5, 13.5)
+  //     4. UniKnect J403 Type-C 5V Power:    x = -33.0, z = -11.2  -> hole (-33.0, -11.2 - zC, 12.2,  7.6)
+  //     5. UniKnect USIM1 Nano-SIM Slot:     x = -13.0, z = -10.5  -> hole (-13.0, -10.5 - zC, 17.5,  4.6)
+  const botHoles = [
+    [-40.7, 21.8 - zC, 26.5, 10.5],
+    [-19.8, 13.5 - zC, 10.0,  9.0],
+    [-50.0, -14.6 - zC, 11.5, 13.5],
+    [-33.0, -11.2 - zC, 12.2,  7.6],
+    [-13.0, -10.5 - zC, 17.5,  4.6],
+  ];
+  addPlateWithHoles(grpSpine, 140, wallD, 3.0, 2.0, 0.35, matShell, botHoles, [0, 1.5, zC], [Math.PI / 2, 0, 0]);
+  // Cyan chamfered port locator rims around bottom power cutouts (visible from underside!)
+  botHoles.forEach(([hx, hzOff, hw, hd]) => {
+    addPlateWithHoles(grpSpine, hw + 2.2, hd + 2.2, 0.8, 0.8, 0.15, matPortRim, [[0, 0, hw, hd]], [hx, 0.1, hzOff + zC], [Math.PI / 2, 0, 0]);
+  });
+
+  // 5B) TOP WALL (y_local = 106.5, rx = +PI/2): 3x SMA Antenna Holes (J101 MAIN_ANT, J102 GNSS, J103 WIFI) + U2 Top Exhaust
+  const topHoles = [
+    [-50.0, -8.3 - zC, 8.2, 8.2],
+    [-31.0, -8.3 - zC, 8.2, 8.2],
+    [-12.0, -8.3 - zC, 8.2, 8.2],
+    [ 22.0, 14.0 - zC, 36.0, 8.0], // Top hot-air exhaust slot
+  ];
+  addPlateWithHoles(grpSpine, 140, wallD, 3.0, 2.0, 0.35, matShell, topHoles, [0, 106.5, zC], [Math.PI / 2, 0, 0]);
+
+  // 5C) LEFT WALL (x = -68.5, ry = +PI/2 -> shape X = -(world Z - zC), shape Y = world Y - 54):
+  //   Cutouts for UniKnect J401 Type-C (y=74, z=-11.2) + S201 Power Source Switch (y=56, z=-11.2)
+  const leftHoles = [
+    [-( -11.2 - zC ), 74.0 - 54.0, 7.6, 12.5], // J401 Type-C 5V / USB
+    [-( -11.2 - zC ), 56.0 - 54.0, 6.8, 10.0], // S201 DC/USB power switch window
+  ];
+  addPlateWithHoles(grpSpine, wallD, 102, 3.0, 1.5, 0.35, matShell, leftHoles, [-68.5, 54, zC], [0, Math.PI / 2, 0]);
+  addPlateWithHoles(grpSpine, 7.6 + 2.2, 12.5 + 2.2, 0.8, 0.8, 0.15, matPortRim, [[0, 0, 7.6, 12.5]], [-70.0, 74.0, -11.2], [0, Math.PI / 2, 0]);
+
+  // 5D) RIGHT WALL (x = +68.5, solid smooth wall)
+  addPlateWithHoles(grpSpine, wallD, 102, 3.0, 1.5, 0.35, matShell, [], [68.5, 54, zC], [0, Math.PI / 2, 0]);
+  // 5E) INTERNAL STRUCTURAL SPINE (z = 0, x: -67..+28 behind R7 & left-rear UniKnect; x > +28 is 100% open for 60G & cables!)
+  const spineHoles = [];
+  for (let i = 0; i < 6; i++) spineHoles.push([3.0 + i * 5.0, -34.0, 2.6, 16.0]); // U2 convection vents
+  addPlateWithHoles(grpSpine, 95, 102, 3.0, 1.5, 0.25, matShellDark, spineHoles, [-19.5, 54, 0], null);
+  box(grpShield, 68, 94, 0.35, matCopper, -30, 54, -1.75, false); // Grounded copper EMI shield behind UniKnect
+
+  // 5F) 60G COPLANAR CRADLE BEAM (holds 23.0 x 25.0 x 1.0 mm LD6002B at front face z = +20.30 mm = LD2410S front face!)
+  const r7x0 = -65.0, r7y0 = 5.0, r7z = 7.30; // R7 PCB z = 6.50 .. 8.10
+  const r24x = r7x0 + 78.01, r24y = r7y0 + 48.5; // LD2410S center (+13.01, 53.5), front face z = 8.10 + 11.0 + 1.2 = +20.30!
+  const c60x = 48.5, c60y = 53.5, r60z = 19.80;  // LD6002B (1.0mm thick) center +19.80 -> front face = +20.30 (100% coplanar!)
+  // Right-wall cantilever cradle bridge for 60G (back & bottom completely open inside right chamber for 26x11.5 adapter + 14mm Dupont!)
+  box(grpSpine, 21.0, 4.0, 10.0, matShellDark, 58.0, c60y + 14.5, 15.5);
+  addPlateWithHoles(grpSpine, 28.0, 30.0, 3.6, 2.0, 0.35, matShellDark, [[0, 0, 23.4, 25.4]], [c60x, c60y, 19.2], null);
+  [[-9.5, 10.5], [9.5, 10.5]].forEach(([dx, dy]) => box(grpSpine, 4.0, 4.0, 3.0, matShell, c60x + dx, c60y + dy, 17.8));
+
+  // 5G) SNAP-ON FRONT FACEPLATE (z = +24.5..+26.7, clears +23.9mm ESP32 shield! Exact 24G 21x21 & 60G 24x26 windows!)
+  addPlateWithHoles(grpCoverFront, 140, 108, 2.2, 4.0, 0.5, matShell, [
+    [r24x, r24y - 54.0, 21.5, 21.5],
+    [c60x, c60y - 54.0, 24.5, 26.5],
+  ], [0, 54, 25.6], null);
+  box(grpCoverFront, 14, 1.8, 0.6, new THREE.MeshBasicMaterial({ color: 0x22c55e }), 6.0, 10.0, 26.6, false); // D1 light-pipe
+
+  // 5H) SNAP-ON VENTILATED REAR COVER (z = -22.8..-20.6)
+  const rearVents = [];
+  for (let i = 0; i < 9; i++) {
+    rearVents.push([-48 + i * 6.0, 22, 2.6, 22]);
+    rearVents.push([-48 + i * 6.0, -22, 2.6, 22]);
   }
-  box(grpSpine, 24, 18, 3, matShellDark, 14, 13, 0);    // behind R7 bottom-right
-  // 60G backing spine (x = +32..+65, leaving 6mm cable pass-through slot at x=+26..+32, y=16..34)
-  box(grpSpine, 34, 62, 3, matShellDark, 48, 35, 0);
+  addPlateWithHoles(grpCoverRear, 140, 108, 2.2, 4.0, 0.5, matShell, rearVents, [0, 54, -21.7], null);
 
-  // 60G Coplanar Snap-In Cradle (x center = +48.5, y = 49.5, seats 60G PCB at z = +10.0 -> front face = +11.6 = 24G front face!)
-  const c60x = 48.5, c60y = 46.5; // local to tiltPivot (world y = 49.5)
-  box(grpSpine, 3, 39, 12.5, matShell, c60x - 19, c60y, 6.25);
-  box(grpSpine, 3, 39, 12.5, matShell, c60x + 19, c60y, 6.25);
-  box(grpSpine, 41, 3, 12.5, matShell, c60x, c60y + 19, 6.25);
-  box(grpSpine, 9, 3, 12.5, matShell, c60x - 14.5, c60y - 19, 6.25);
-  box(grpSpine, 9, 3, 12.5, matShell, c60x + 14.5, c60y - 19, 6.25);
-  // 4 internal corner seats (z = +1.5 .. +10.0)
-  [[-15, 15], [15, 15], [-15, -15], [15, -15]].forEach(([dx, dy]) => {
-    box(grpSpine, 4.5, 4.5, 8.5, matShellDark, c60x + dx, c60y + dy, 5.75);
+  // 5I) MODE A: 28mm ELEVATED U-ARCH CABLE STAND (lets all bottom USB-C & DC005 power plugs plug straight in without hitting desk!)
+  addPlateWithHoles(grpFeet, 132, 46, 3.6, 4.0, 0.5, matShellDark, [[0, 0, 96, 26]], [0, 1.8, 2.0], [Math.PI / 2, 0, 0]);
+  [-61, 61].forEach(px => addPlateWithHoles(grpFeet, 42, 28, 5.0, 2.0, 0.5, matShell, [[0, 0, 22, 16]], [px, 14.0, 2.0], [0, Math.PI / 2, 0]));
+
+  // 5J) MODE B: LIBRARY PARTITION SIDE-CLAMP
+  box(grpClamp, 86, 4.0, 34, matShell, 0, 28, -36);
+  box(grpClamp, 86, 38, 4.0, matShell, 0, 11, -51);
+  box(grpClamp, 86, 38, 4.0, matShell, 0, 11, -21);
+  [-25, 25].forEach(kx => {
+    cyl(grpClamp, 2.2, 2.2, 14, 16, matMetal, kx, 7, -49, Math.PI / 2);
+    cyl(grpClamp, 5.5, 5.5, 6, 24, matBrass, kx, 7, -57, Math.PI / 2);
+  });
+  box(grpPartRef, 220, 70, 24, matPartition, 0, -8, -36, false);
+  grpClamp.visible = false; grpPartRef.visible = false;
+
+  // ---------- 6. Exact 93.0 x 64.0 x 1.60 mm RADARHUB_R7 + Real 85x56mm M3 Bolts + All 43 Components ----------
+  // 4x Real M3x5mm Hex Brass Standoffs + M3 Socket Cap Screws at exact PCB1_1 holes: (4,4), (89,4), (4,60), (89,60)!
+  [[4, 4], [89, 4], [4, 60], [89, 60]].forEach(([hx, hy]) => {
+    cyl(grpStandoffs, 2.7, 2.7, 5.0, 6, matBrass, r7x0 + hx, r7y0 + hy, 4.0, Math.PI / 2);
+    cyl(grpR7, 2.75, 2.75, 2.0, 18, matMetal, r7x0 + hx, r7y0 + hy, r7z + 1.8, Math.PI / 2);
   });
 
-  // Rear perforated guard rails around UniKnect 4G (keeps total depth to 34mm, open for heat & SIM access)
-  box(grpSpine, 136, 4, 3, matShell, 0, 68, -17.5);
-  box(grpSpine, 136, 4, 3, matShell, 0, 2, -17.5);
-  box(grpSpine, 4, 64, 3, matShell, 66, 35, -17.5);
-  box(grpSpine, 4, 64, 3, matShell, -66, 35, -17.5);
+  const r7Mesh = new THREE.Mesh(new THREE.BoxGeometry(93.0, 64.0, 1.6),
+    [matPcbEdge, matPcbEdge, matPcbEdge, matPcbEdge, matR7Face, matPcbEdge]);
+  r7Mesh.position.set(r7x0 + 46.5, r7y0 + 32.0, r7z);
+  r7Mesh.castShadow = true; r7Mesh.receiveShadow = true;
+  grpR7.add(r7Mesh);
+  const zTop = r7z + 0.80; // R7 front solder-mask surface = +8.10 mm
 
-  // ---------- 5. Midplane Copper/Al Foil EMI Shield (0.3 mm thin, z = -1.8) ----------
-  box(grpShield, 118, 56, 0.4, matCopper, -2, 38, -1.8, false);
-
-  // ---------- 6. Mode A: Two Ultra-Slim Snap-On Desk Feet (only 48 mm deep!) ----------
-  [-52, 52].forEach(fx => {
-    box(grpFeet, 10, 3, 52, matShell, fx, 1.5, -2);
-    // Tiny front & rear stop tabs
-    box(grpFeet, 10, 6, 3, matShellDark, fx, 4.5, 11);
-    box(grpFeet, 10, 6, 3, matShellDark, fx, 4.5, -20);
-  });
-
-  // ---------- 7. Mode B: Ultra-Slim Rear Partition Clip ----------
-  box(grpClamp, 80, 3.5, 32, matShell, 0, 3, -32);
-  box(grpClamp, 80, 36, 3.5, matShell, 0, -14, -46);
-  box(grpClamp, 80, 36, 3.5, matShell, 0, -14, -18);
-  [-24, 24].forEach(kx => {
-    const knob = new THREE.Mesh(new THREE.CylinderGeometry(4.5, 4.5, 9, 16), matBrass);
-    knob.rotation.x = Math.PI / 2;
-    knob.position.set(kx, -18, -52);
-    grpClamp.add(knob);
-  });
-  box(grpPartRef, 220, 90, 24, matPartition, 0, -44, -32, false);
-  grpClamp.visible = false;
-  grpPartRef.visible = false;
-
-  // ---------- 8. Front Layer: RADARHUB_R7 (93 x 64 x 1.6 mm) + 4mm Standoffs ----------
-  const r7x0 = -64, r7y0 = 4; // R7 spans x: -64 .. +29 (93mm), y: 4 .. 68 (64mm)
-  const r7z = 6.8; // PCB center (front face at z = 7.6)
-  [[r7x0 + 4.5, r7y0 + 4.5], [r7x0 + 88.5, r7y0 + 4.5],
-   [r7x0 + 4.5, r7y0 + 59.5], [r7x0 + 88.5, r7y0 + 59.5]].forEach(([hx, hy]) => {
-    const p = new THREE.Mesh(new THREE.CylinderGeometry(2.3, 2.3, 4.5, 6), matBrass);
-    p.rotation.x = Math.PI / 2;
-    p.position.set(hx, hy, 3.75);
-    grpFrontStandoffs.add(p);
-  });
-
-  box(grpR7, 93, 64, 1.6, matPcbGreen, r7x0 + 46.5, r7y0 + 32, r7z);
-  // ESP32-S3 on J5/J7
-  const espX = r7x0 + 24.3, espY = r7y0 + 33.5;
-  box(grpR7, 27.5, 56, 1.6, matEsp, espX, espY, r7z + 6.5);
-  box(grpR7, 2.4, 54, 6.0, matPlastic, r7x0 + 11.6, espY, r7z + 3.4);
-  box(grpR7, 2.4, 54, 6.0, matPlastic, r7x0 + 37.0, espY, r7z + 3.4);
-  box(grpR7, 18, 22, 3.0, matMetal, espX, espY + 12, r7z + 8.8);
-  box(grpR7, 9, 6.5, 3.0, matMetal, espX - 6, espY - 25, r7z + 8.8);
-  box(grpR7, 9, 6.5, 3.0, matMetal, espX + 6, espY - 25, r7z + 8.8);
-
-  // U2 LM1085, J1, C2/C10, J3, J6/J8, J2
-  box(grpR7, 10, 9, 4.2, matPcbDark, r7x0 + 50.55, r7y0 + 6.0, r7z + 2.8);
-  box(grpR7, 10, 6, 1.2, matMetal, r7x0 + 50.55, r7y0 + 12.0, r7z + 1.5);
-  box(grpR7, 7, 6, 6.0, matPlastic, r7x0 + 45.25, r7y0 + 17.0, r7z + 3.8);
-  [[58, 12], [69, 28]].forEach(([cx, cy]) => {
-    const cap = new THREE.Mesh(new THREE.CylinderGeometry(3.0, 3.0, 6.8, 16), matCap);
-    cap.rotation.x = Math.PI / 2;
-    cap.position.set(r7x0 + cx, r7y0 + cy, r7z + 4.2);
-    grpR7.add(cap);
-  });
-  box(grpR7, 15, 5, 5.5, matPlastic, r7x0 + 81.25, r7y0 + 27.5, r7z + 3.5);
-  box(grpR7, 4, 9, 5.5, matPlastic, r7x0 + 5.0, r7y0 + 46.3, r7z + 3.5);
-  box(grpR7, 4, 14, 5.5, matPlastic, r7x0 + 7.6, r7y0 + 18.3, r7z + 3.5);
-  box(grpR7, 13, 2.8, 3.0, matPlastic, r7x0 + 78.0, r7y0 + 43.5, r7z + 2.3);
-
-  // ---------- 9. Front: 24 GHz LD2410S (Fixed on J2) ----------
-  const r24x = r7x0 + 78.0; // +14.0 mm
-  const r24y = r7y0 + 43.5; // +47.5 mm
-  const r24z = r7z + 4.0;   // front face z = +11.6 mm
-  box(grp24, 16, 22, 1.6, matPcbDark, r24x, r24y + 4, r24z);
-  for (let col = -1; col <= 1; col += 2) {
-    for (let row = -1; row <= 1; row++) {
-      box(grp24, 3.5, 3.3, 0.3, matGold, r24x + col * 3.4, r24y + 6 + row * 4.7, r24z + 0.95, false);
+  // J5 (11.60, 34.83) & J7 (37.00, 34.83): 1x22 2.54mm female headers (2.54 x 55.88 x 8.50 mm)
+  [11.60, 37.00].forEach(jx => {
+    box(grpR7, 2.54, 55.88, 8.50, matPlastic, r7x0 + jx, r7y0 + 34.83, zTop + 4.25);
+    box(grpR7, 2.54, 55.88, 2.50, matPlastic, r7x0 + jx, r7y0 + 34.83, zTop + 9.75);
+    for (let k = 0; k < 22; k++) {
+      const py = r7y0 + 34.83 - 26.67 + k * 2.54;
+      box(grpR7, 0.64, 0.64, 3.2, matGold, r7x0 + jx, py, zTop + 12.6, false);
     }
-  }
-
-  // ---------- 10. Front Right: 60 GHz LD6002B (Coplanar z = +11.6 mm) ----------
-  const r60z = 10.8; // front face z = +11.6 mm (100% coplanar with 24G!)
-  box(grp60, 35, 35, 1.6, matPcbGreen, c60x, c60y, r60z);
-  for (let i = 0; i < 4; i++) {
-    box(grp60, 2.3, 10, 0.3, matGold, c60x - 10 + i * 4.5, c60y + 6, r60z + 0.95, false);
-  }
-  for (let i = 0; i < 3; i++) {
-    box(grp60, 10, 2.2, 0.3, matGold, c60x + 7, c60y - 2 - i * 4.2, r60z + 0.95, false);
-  }
-  box(grp60, 14, 14, 2.0, matMetal, c60x, c60y + 2, r60z - 1.8);
-  box(grp60, 16, 3.5, 4.2, matPlastic, c60x, c60y - 16.5, r60z - 2.4);
-
-  // ---------- 11. Rear Layer: UniKnect Gen1 Pro (88 x 56 mm, Vertical Back-to-Back!) ----------
-  const u4x = -10, u4y = 35, u4z = -9.5; // Sits tightly behind the EMI spine!
-  [[-49, 12], [29, 12], [-49, 58], [29, 58]].forEach(([hx, hy]) => {
-    const p = new THREE.Mesh(new THREE.CylinderGeometry(2.3, 2.3, 6.5, 6), matBrass);
-    p.rotation.x = Math.PI / 2;
-    p.position.set(hx, hy, -5.2);
-    grpRearStandoffs.add(p);
   });
-  box(grp4G, 88, 56, 1.8, matPcbDark, u4x, u4y, u4z);
-  // EC200U-CN metallic RF shield facing rear (-Z)
-  box(grp4G, 24, 20, 3.2, matMetal, u4x + 14, u4y + 6, u4z - 2.5);
-  // Nano-SIM slot & USB-C / 5V independent power port on bottom-right edge
-  box(grp4G, 16, 13, 2.0, matMetal, u4x - 16, u4y - 12, u4z - 1.9);
-  box(grp4G, 9, 7, 3.2, matMetal, u4x + 34, u4y - 22, u4z - 2.2);
-  // 40-pin header on left edge (right opposite R7's J6/J8!)
-  box(grp4G, 5, 36, 5.0, matPlastic, u4x - 39, u4y, u4z - 3.2);
 
-  // SMA 90° Folding 4G Stick Antenna at top-left rear corner (zero desk footprint!)
-  grpAntPivot.position.set(u4x - 36, u4y + 28, u4z - 3.5);
-  grp4G.add(grpAntPivot);
-  const sma = new THREE.Mesh(new THREE.CylinderGeometry(3.2, 3.2, 8, 16), matBrass);
-  sma.position.set(0, 4, 0);
-  grpAntPivot.add(sma);
-  const antHinge = new THREE.Mesh(new THREE.CylinderGeometry(4.2, 4.2, 12, 16), matPlastic);
-  antHinge.position.set(0, 14, 0);
-  grpAntPivot.add(antHinge);
-  const antRod = new THREE.Mesh(new THREE.CylinderGeometry(3.4, 4.0, 88, 16), matPlastic);
-  antRod.position.set(0, 62, 0);
-  antRod.castShadow = true;
-  grpAntPivot.add(antRod);
+  // ESP32-S3-DevKitC-1 (Exact 28.0 x 63.0 x 1.60 mm at dz = +11.0 mm above zTop -> PCB z = +19.90 mm)
+  const espX = r7x0 + 24.30, espY = r7y0 + 35.50, espZ = zTop + 11.80;
+  box(grpR7, 28.0, 63.0, 1.60, matPcbDark, espX, espY, espZ);
+  // ESP32-S3-WROOM-1 (Exact 18.0 x 19.2 x 3.20 mm shield + 18.0 x 6.3 mm PCB antenna overhanging R7 top by 3mm!)
+  const wroom = new THREE.Mesh(new THREE.BoxGeometry(18.0, 19.2, 3.20),
+    [matMetal, matMetal, matMetal, matMetal, matEspFace, matMetal]);
+  wroom.position.set(espX, espY + 14.5, espZ + 2.40); wroom.castShadow = true; grpR7.add(wroom);
+  box(grpR7, 18.0, 6.3, 0.9, matPlastic, espX, espY + 27.3, espZ + 0.5);
+  box(grpR7, 13.0, 3.6, 0.2, matGold, espX, espY + 27.6, espZ + 1.05, false);
+  // Dual Type-C Receptacles (8.94 x 7.30 x 3.16 mm) at bottom edge (aligned with Bottom Cutout #1!)
+  [-6.2, 6.2].forEach(dx => {
+    box(grpR7, 8.94, 7.30, 3.16, matMetal, espX + dx, espY - 28.0, espZ + 2.38);
+    box(grpR7, 6.8, 1.8, 0.7, matPlastic, espX + dx, espY - 31.3, espZ + 2.38, false);
+  });
+  // RST & BOOT tactile buttons (3x4mm SMD + white round actuator), Red PWR LED, WS2812 5x5mm RGB LED, AMS1117, CH343P
+  [-7.5, 7.5].forEach(bx => {
+    box(grpR7, 3.2, 4.2, 1.8, matMetal, espX + bx, espY - 17.0, espZ + 1.7);
+    cyl(grpR7, 1.1, 1.1, 1.1, 14, matWhiteJst, espX + bx, espY - 17.0, espZ + 2.8, Math.PI / 2);
+  });
+  box(grpR7, 1.6, 0.9, 0.7, new THREE.MeshBasicMaterial({ color: 0xef4444 }), espX + 2.5, espY - 16.5, espZ + 1.2, false);
+  box(grpR7, 5.0, 5.0, 1.6, matWhiteJst, espX + 7.2, espY - 8.5, espZ + 1.6); // WS2812 5050 RGB
+  box(grpR7, 6.5, 3.5, 1.6, matPlastic, espX - 4.0, espY - 6.0, espZ + 1.6);  // AMS1117-3.3 SOT-223
+  box(grpR7, 4.0, 4.0, 1.2, matPlastic, espX + 1.0, espY - 12.0, espZ + 1.4); // CH343P
 
-  // ---------- 12. Ultra-Short Zero-Slack Cables ----------
-  function cable(pts, r, color) {
-    const curve = new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(p[0], p[1], p[2])));
-    const m = new THREE.Mesh(new THREE.TubeGeometry(curve, 28, r, 8, false),
-                             new THREE.MeshStandardMaterial({ color, roughness: 0.6 }));
-    grpCables.add(m);
+  // U2 LM1085IT-3.3 at (50.55, 2.50): Exact Upright TO-220-3 (10.16 x 4.57 x 9.15 body + 10.16 x 1.27 x 6.35 tab, total dz=15.6mm!)
+  const u2x = r7x0 + 50.55, u2y = r7y0 + 3.50;
+  [-2.54, 0, 2.54].forEach(lx => box(grpR7, 0.8, 0.5, 3.2, matMetal, u2x + lx, u2y, zTop + 1.6, false));
+  box(grpR7, 10.16, 4.57, 9.15, matPlastic, u2x, u2y + 0.5, zTop + 7.5);
+  addPlateWithHoles(grpR7, 10.16, 6.4, 1.27, 0.4, 0.1, matMetal, [[0, 0.5, 3.6, 3.6]], [u2x, u2y + 2.1, zTop + 13.8], [Math.PI / 2, 0, 0]);
+
+  // C2 (64.74, 6.00) & C10 (53.00, 49.00): Exact Ø6.30 x 11.00 mm Radial Electrolytic Capacitors (100uF/25V)
+  [[64.74, 6.00], [53.00, 49.00]].forEach(([cx, cy]) => {
+    cyl(grpR7, 3.15, 3.15, 11.0, 24, matCapBlack, r7x0 + cx, r7y0 + cy, zTop + 5.6, Math.PI / 2);
+    cyl(grpR7, 2.85, 2.85, 0.3, 24, matMetal, r7x0 + cx, r7y0 + cy, zTop + 11.15, Math.PI / 2);
+  });
+
+  // J1 (45.25,17.0 XH-2P), J3 (81.25,33.0 XH-6P), J4 (79.75,18.0 Neon-Green XH-4P!), J2 (78.01,43.5 1x5F), J6, J8, JP1
+  function addXh(x, y, pins, mat) {
+    const w = pins * 2.50 + 2.50;
+    box(grpR7, w, 5.75, 7.0, mat, r7x0 + x, r7y0 + y, zTop + 3.5);
+    box(grpR7, w - 1.6, 4.1, 2.2, matShellDark, r7x0 + x, r7y0 + y, zTop + 6.0, false);
+    for (let i = 0; i < pins; i++) box(grpR7, 0.64, 0.64, 5.2, matMetal, r7x0 + x - (pins - 1) * 1.25 + i * 2.50, r7y0 + y, zTop + 4.2, false);
   }
-  // 60G flying wire: only ~22 mm hop from J3 through spine slot straight to 60G header!
-  cable([
-    [r7x0 + 81.25, r7y0 + 27.5, 10.5],
-    [26, 28, 3.5],
-    [31, 24, -4.5],
-    [44, 24, -4.5],
-    [c60x, 26, 4.0],
-    [c60x, c60y - 16.5, 8.5],
-  ], 1.6, 0xfbbf24);
+  addXh(45.25, 17.00, 2, matWhiteJst); // J1 5V
+  addXh(81.25, 33.00, 6, matWhiteJst); // J3 60G
+  addXh(79.75, 18.00, 4, matLimeJst);  // J4 I2C (real lime-green socket!)
+  box(grpR7, 12.70, 2.54, 8.50, matPlastic, r7x0 + 78.01, r7y0 + 43.50, zTop + 4.25); // J2 1x5 female
+  box(grpR7, 2.54, 7.62, 2.5, matPlastic, r7x0 + 5.00, r7y0 + 46.26, zTop + 1.25);    // J6 1x3 male
+  box(grpR7, 2.54, 12.70, 2.5, matPlastic, r7x0 + 7.62, r7y0 + 18.32, zTop + 1.25);   // J8 1x5 male
+  box(grpR7, 2.54, 5.08, 2.5, matPlastic, r7x0 + 42.01, r7y0 + 3.73, zTop + 1.25);    // JP1 1x2 male
 
-  // 4G UART/Control ultra-short 180° U-turn around left notch!
-  cable([
-    [r7x0 + 5.0, r7y0 + 46.3, 10.0],
-    [-68, 48, 4.0],
-    [-70, 46, -6.0],
-    [-62, 45, -13.0],
-    [u4x - 39, u4y + 10, u4z - 4.0],
-  ], 1.7, 0x38bdf8);
+  // Exact SMD ICs & Passives from PCB1_1.epcb2: F1(1812), Q1(SOP-8), U3(INA219 SOIC-8), U4(VSSOP-8), R13(1206), D1(LED), 17x 0805
+  box(grpR7, 4.5, 3.2, 0.9, matGold, r7x0 + 51.01, r7y0 + 22.00, zTop + 0.45);     // F1 1812 PTC
+  box(grpR7, 5.0, 4.0, 1.5, matPlastic, r7x0 + 58.00, r7y0 + 18.00, zTop + 0.75);  // Q1 AO4407
+  box(grpR7, 4.9, 3.9, 1.5, matPlastic, r7x0 + 59.50, r7y0 + 32.00, zTop + 0.75);  // U3 INA219
+  box(grpR7, 3.0, 3.0, 1.1, matPlastic, r7x0 + 67.00, r7y0 + 24.00, zTop + 0.55);  // U4 TCA9517A
+  box(grpR7, 3.2, 1.6, 0.7, matPlastic, r7x0 + 61.00, r7y0 + 40.00, zTop + 0.35);  // R13 0.02R 1206
+  box(grpR7, 3.2, 1.6, 1.2, matBrass, r7x0 + 59.00, r7y0 + 2.50, zTop + 0.60);     // C1 1206
+  box(grpR7, 3.2, 1.6, 1.2, matBrass, r7x0 + 61.50, r7y0 + 56.00, zTop + 0.60);    // C7 1206
+  box(grpR7, 2.0, 1.25, 0.9, new THREE.MeshBasicMaterial({ color: 0x22c55e }), r7x0 + 71.00, r7y0 + 4.00, zTop + 0.45, false); // D1 glowing green!
+  [[76,4],[56,25],[77,24],[82,24],[59.45,36.74],[62.55,36.74],[61.5,48],[61.5,44],[81,39],[85,39],[90,39],[60,27],
+   [66,31],[62,23],[71,27],[65.2,33.84],[61.51,52],[74,38],[69,37]].forEach(([sx, sy]) => {
+    box(grpR7, 2.0, 1.25, 0.65, matPlastic, r7x0 + sx, r7y0 + sy, zTop + 0.33, false);
+  });
+  // ---------- 7. Exact 20.00 x 20.00 x 1.20 mm HLK-LD2410S (24 GHz Navy-Blue Radar) ----------
+  const r24z = zTop + 11.60; // center +19.70 -> front face = +20.30 mm!
+  const m24 = new THREE.Mesh(new THREE.BoxGeometry(20.0, 20.0, 1.20),
+    [matPcbBlueEdge, matPcbBlueEdge, matPcbBlueEdge, matPcbBlueEdge, mat24Face, matPcbBlueEdge]);
+  m24.position.set(r24x, r24y, r24z); m24.castShadow = true; grp24.add(m24);
+  box(grp24, 5.0, 5.0, 0.85, matPlastic, r24x - 0.5, r24y - 0.5, r24z + 0.9); // ICL1112 QFN-32 SoC
+  box(grp24, 12.7, 2.5, 2.5, matPlastic, r24x, r7y0 + 43.5, zTop + 9.75);     // 5-pin male header base into J2
 
-  cable([
-    [r7x0 + 7.6, r7y0 + 18.3, 10.0],
-    [-68, 24, 4.0],
-    [-70, 26, -6.0],
-    [-62, 26, -13.0],
-    [u4x - 39, u4y - 8, u4z - 4.0],
-  ], 1.4, 0x94a3b8);
+  // ---------- 8. Exact 23.00 x 25.00 x 1.00 mm HLK-LD6002B + 26.0 x 11.5 Adapter + 4+[2空]+2 Dupont ----------
+  const m60 = new THREE.Mesh(new THREE.BoxGeometry(23.0, 25.0, 1.00),
+    [matPcbEdge, matPcbEdge, matPcbEdge, matPcbEdge, mat60Face, matPcbEdge]);
+  m60.position.set(c60x, c60y, r60z); m60.castShadow = true; grp60.add(m60);
+  // Backside ICs (Datasheet p.4-5 + Photo 1: ADT6101P 6x6mm + U3 SOIC-8 Flash 5x4mm)
+  box(grp60, 6.0, 6.0, 1.0, matPlastic, c60x - 2.5, c60y - 2.0, r60z - 1.0);
+  box(grp60, 5.0, 4.0, 1.4, matPlastic, c60x + 4.5, c60y + 6.5, r60z - 1.2);
+  // 1x8 2.00mm pitch bridge (16.0 x 2.0 x 3.5 mm gap) at bottom edge (y = c60y - 11.29)
+  const adpY = c60y - 9.2;
+  box(grp60, 16.0, 2.0, 3.5, matPlastic, c60x, c60y - 11.2, r60z - 2.25);
+  // Exact 26.0 x 11.5 x 1.60 mm Green 10-Pin 2.0->2.54mm Adapter Board (z = +14.20 .. +15.80)
+  box(grp60, 26.0, 11.5, 1.60, matPcbEdge, c60x, adpY, r60z - 4.80);
+  box(grp60, 25.4, 2.54, 2.5, matPlastic, c60x, adpY - 2.2, r60z - 6.85);
+  for (let i = 0; i < 10; i++) {
+    box(grp60, 0.64, 0.64, 6.0, matGold, c60x - 11.43 + i * 2.54, adpY - 2.2, r60z - 9.0, false);
+  }
+  // Exact 6x 14.00mm Dupont Female Housings on Pins [0,1,2,3] + [2 EMPTY PINS 4,5!] + [6,7] (Photo 1!)
+  const dupontSlots = [0, 1, 2, 3, 6, 7];
+  dupontSlots.forEach(slot => {
+    const px = c60x - 11.43 + (slot + 1) * 2.54;
+    box(grp60, 2.48, 2.48, 14.00, matPlastic, px, adpY - 2.2, r60z - 12.60); // ends at z = +0.20 mm!
+  });
 
-  // ---------- 13. ±60° FOV Cones ----------
+  // ---------- 9. Exact 72.00 x 100.00 x 1.60 mm Vertical UniKnect Gen1 Pro (QADP-EC200U-Arduino V1.1) ----------
+  const u4x = -29.0, u4y = 54.0, u4z = -8.30; // spans x: -65..+7, y: 4..104, PCB z: -9.10..-7.50
+  const u4Back = u4z - 0.80; // -9.10 mm (-Z component face)
+  // 4x Real M3x6mm Brass Standoffs + M3 Screws at 4 corners (-61.2, 7.8), (+3.2, 7.8), (-61.2, 100.2), (+3.2, 100.2)
+  [[-32.2, -46.2], [32.2, -46.2], [-32.2, 46.2], [32.2, 46.2]].forEach(([dx, dy]) => {
+    cyl(grpStandoffs, 2.8, 2.8, 6.0, 6, matBrass, u4x + dx, u4y + dy, -4.5, Math.PI / 2);
+    cyl(grp4G, 2.8, 2.8, 1.8, 18, matMetal, u4x + dx, u4y + dy, u4Back - 0.9, Math.PI / 2);
+  });
+  const uniMesh = new THREE.Mesh(new THREE.BoxGeometry(72.0, 100.0, 1.60),
+    [matPcbDark, matPcbDark, matPcbDark, matPcbDark, matPcbDark, matUniFace]);
+  uniMesh.position.set(u4x, u4y, u4z); uniMesh.castShadow = true; grp4G.add(uniMesh);
+
+  // #23 Quectel EC200U-CN (Exact 28.0 x 31.0 x 2.40 mm LCC metallic shield)
+  const ecMesh = new THREE.Mesh(new THREE.BoxGeometry(28.0, 31.0, 2.40),
+    [matMetal, matMetal, matMetal, matMetal, matMetal, mat4GFace]);
+  ecMesh.position.set(u4x - 2.0, u4y + 22.0, u4Back - 1.20); ecMesh.castShadow = true; grp4G.add(ecMesh);
+
+  // #26 J101 (MAIN_ANT), #27 J102 (GNSS), #28 J103 (WIFI): 3x Gold SMA Edge Connectors protruding through Top Cutouts!
+  [-50.0, -31.0, -12.0].forEach(sx => {
+    box(grp4G, 7.5, 6.0, 5.2, matBrass, sx, u4y + 49.0, u4z);
+    cyl(grp4G, 3.1, 3.1, 9.5, 20, matGold, sx, u4y + 55.5, u4z, 0, 0);
+  });
+  // Exact YECT011W1AM 115.0 x 13.0 x 4.5 mm Flat-Paddle Foldable 4G Antenna on J101 (-50.0, 109.5) (Photo 2!)
+  grpAntPivot.position.set(-50.0, 111.0, u4z);
+  grp4G.add(grpAntPivot);
+  cyl(grpAntPivot, 4.8, 4.8, 8.0, 18, matPlastic, 0, -1.0, 0);
+  cyl(grpAntPivot, 4.6, 4.6, 14.0, 18, matPlastic, 0, 8.0, 0);
+  addPlateWithHoles(grpAntPivot, 13.0, 96.0, 4.5, 3.5, 0.8, matPlastic, [], [0, 61.0, 0], null); // Flat paddle blade!
+
+  // Bottom Edge Power & SIM Connectors (100% aligned with Bottom Wall Cutouts #3, #4, #5!):
+  box(grp4G, 9.0, 14.0, 11.0, matPlastic, -50.0, u4y - 44.5, u4Back - 5.5);   // #1 J201 DC-005 5V Jack
+  box(grp4G, 8.94, 7.30, 3.20, matMetal, -33.0, u4y - 47.0, u4Back - 1.60);   // #2 J403 Type-C 5V Power
+  box(grp4G, 15.0, 15.0, 2.10, matMetal, -13.0, u4y - 43.0, u4Back - 1.05);   // #3 USIM1 Nano-SIM Slot
+
+  // Left Edge Connectors (100% aligned with Left Wall Cutouts #6A & #6B!):
+  box(grp4G, 7.30, 8.94, 3.20, matMetal, -62.0, 74.0, u4Back - 1.60);         // #24 J401 Type-C 5V / USB
+  box(grp4G, 4.5, 8.5, 3.5, matMetal, -62.5, 56.0, u4Back - 1.75);            // #22 S201 DC/USB Switch
+
+  // #14 SD1 Micro-SD, #15 MIC1, 100uF SMD Cap, Dual Arduino Headers (48.26mm spacing), 3x Tactile Buttons
+  box(grp4G, 14.0, 15.0, 2.0, matMetal, u4x + 25.0, u4y + 24.0, u4Back - 1.0);
+  cyl(grp4G, 3.0, 3.0, 2.2, 18, matMetal, u4x + 28.0, u4y + 39.0, u4Back - 1.1, Math.PI / 2);
+  cyl(grp4G, 3.15, 3.15, 7.7, 20, matMetal, -57.0, 64.5, u4Back - 3.85, Math.PI / 2);
+  [-24.13, 24.13].forEach(ax => box(grp4G, 2.54, 46.0, 8.50, matPlastic, u4x + ax, u4y - 12.0, u4Back - 4.25));
+  [-4.0, -12.0, -20.0].forEach(by => box(grp4G, 4.5, 4.5, 2.5, matPlastic, u4x + 31.0, u4y + by, u4Back - 1.25));
+
+  // ---------- 10. Real Wire Harnesses + External Inserted Power/USB-C Plugs ----------
+  function addWire(parent, pts, r, color) {
+    const curve = new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(p[0], p[1], p[2])));
+    parent.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 28, r, 6, false),
+      new THREE.MeshStandardMaterial({ color, roughness: 0.52 })));
+  }
+  // 60G 6-wire harness (Black, White, Grey, [2 empty pins!], Purple, Blue, Green) inside 58mm wide right chamber!
+  box(grpCables, 16.5, 5.2, 5.8, matWhiteJst, r7x0 + 81.25, r7y0 + 33.0, zTop + 7.2);
+  const cols60 = [0x111827, 0xf8fafc, 0x9ca3af, 0x7c3aed, 0x2563eb, 0x22c55e];
+  dupontSlots.forEach((slot, idx) => {
+    const px = c60x - 11.43 + (slot + 1) * 2.54;
+    const jx = r7x0 + 81.25 - 6.25 + idx * 2.50;
+    addWire(grpCables, [
+      [px, adpY - 2.2, 0.2], [px, adpY - 5.0, -14.5], [38 + idx * 1.1, 24.0, -13.0],
+      [33 + idx * 0.9, 30.0, 12.0], [jx + 2.0, r7y0 + 33.0, zTop + 13.5], [jx, r7y0 + 33.0, zTop + 9.8]
+    ], 0.58, cols60[idx]);
+  });
+  // J4 I2C 4-wire harness (right-bottom lime-green XH-4P -> right chamber -> UniKnect Arduino SDA/SCL)
+  [0xf8fafc, 0x111827, 0x22c55e, 0x38bdf8].forEach((col, i) => {
+    const j4x = r7x0 + 79.75 - 3.75 + i * 2.50;
+    addWire(grpCables, [
+      [j4x, r7y0 + 18.0, zTop + 8.5], [32 + i * 0.9, 20.0, 13.0], [28 + i * 0.9, 18.0, -14.0], [-4.8, 28 + i * 2.54, -17.8]
+    ], 0.52, col);
+  });
+  // J6/J8 4G UART + Control rainbow Dupont harness
+  [0xef4444, 0xf97316, 0xeab308, 0x22c55e, 0x3b82f6].forEach((col, i) => {
+    addWire(grpCables, [
+      [r7x0 + 6.5, r7y0 + 22 + i * 5.0, zTop + 3.0], [-63.5, 29 + i * 5.0, 9.0],
+      [-63.5, 34 + i * 4.0, -15.0], [-53.1, 38 + i * 2.54, -17.8]
+    ], 0.52, col);
+  });
+
+  // External Power & USB-C Plugs (demonstrating 100% unobstructed access through the 28mm Cable-Arch Base!)
+  // 1) White USB-C plug into ESP32-S3 Native USB (Bottom Cutout #1, Photo 3!)
+  box(grpPlugs, 11.2, 18.0, 6.2, matWhitePlug, espX - 6.2, -5.5, espZ + 2.38);
+  addWire(grpPlugs, [[espX - 6.2, -14.5, espZ + 2.38], [espX - 6.2, -23.0, espZ + 6.0], [espX - 6.2, -25.5, 48.0]], 1.8, 0xf1f5f9);
+  // 2) Red/Orange 5V power cable into R7 J1 through Bottom Cutout #2 (Photo 1!)
+  box(grpPlugs, 7.2, 5.2, 5.5, matWhiteJst, r7x0 + 45.25, r7y0 + 17.0, zTop + 7.2);
+  [0xef4444, 0xf97316].forEach((col, i) => addWire(grpPlugs, [
+    [r7x0 + 44.0 + i * 2.5, r7y0 + 17.0, zTop + 10.0], [-19.8 + i * 1.5, 6.0, 13.5],
+    [-19.8 + i * 1.5, -18.0, 12.0], [-19.8 + i * 1.5, -25.0, -42.0]
+  ], 0.85, col));
+  // 3) White USB-C 5V/2A power plug into UniKnect J403 (Bottom Cutout #4, Photo 2!) + Black DC005 plug into J201 (#3)
+  box(grpPlugs, 11.2, 18.0, 6.2, matWhitePlug, -33.0, -5.5, u4Back - 1.60);
+  addWire(grpPlugs, [[-33.0, -14.5, u4Back - 1.60], [-33.0, -23.5, -18.0], [-33.0, -25.5, -55.0]], 1.9, 0xf1f5f9);
+  cyl(grpPlugs, 5.0, 5.0, 18.0, 18, matPlastic, -50.0, -5.5, u4Back - 5.5);
+  addWire(grpPlugs, [[-50.0, -14.5, u4Back - 5.5], [-50.0, -23.5, -22.0], [-50.0, -25.5, -58.0]], 2.0, 0x1e293b);
+  // ---------- 11. ±60° FOV Cones & 3D Labels ----------
   function makeFov(color, len, halfDeg) {
     const r = len * Math.tan(halfDeg * Math.PI / 180);
     const geo = new THREE.ConeGeometry(r, len, 32, 1, true);
-    geo.translate(0, -len / 2, 0);
-    geo.rotateX(-Math.PI / 2);
+    geo.translate(0, -len / 2, 0); geo.rotateX(-Math.PI / 2);
     const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({
-      color, transparent: true, opacity: 0.10, side: THREE.DoubleSide, depthWrite: false
+      color, transparent: true, opacity: 0.09, side: THREE.DoubleSide, depthWrite: false
     }));
     m.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo, 25),
-      new THREE.LineBasicMaterial({ color, transparent: true, opacity: 0.34 })));
+      new THREE.LineBasicMaterial({ color, transparent: true, opacity: 0.32 })));
     return m;
   }
-  const fov24 = makeFov(0x38bdf8, 150, 50);
-  fov24.position.set(r24x, r24y + 4, r24z + 1.0);
-  grpFov.add(fov24);
+  const fov24 = makeFov(0x38bdf8, 160, 50); fov24.position.set(r24x, r24y, r24z + 0.8); grpFov.add(fov24);
+  const fov60 = makeFov(0xf97316, 160, 50); fov60.position.set(c60x, c60y, r60z + 0.7); grpFov.add(fov60);
+  grpFov.visible = false;
 
-  const fov60 = makeFov(0xf97316, 150, 50);
-  fov60.position.set(c60x, c60y, r60z + 1.0);
-  grpFov.add(fov60);
-
-  // ---------- 14. 3D Annotations ----------
   const labelsLayer = document.getElementById("labels-layer");
   const labelSpecs = [
-    { text: "24G 固定朝前", cls: "", anchor: grp24, local: new THREE.Vector3(r24x, r24y + 20, r24z + 2) },
-    { text: "60G 共面卡槽", cls: "amber", anchor: grp60, local: new THREE.Vector3(c60x, c60y + 22, r60z + 2) },
-    { text: "总厚仅 34 mm", cls: "green", anchor: grpSpine, local: new THREE.Vector3(68, 74, -2) },
-    { text: "铜箔 EMI 屏蔽中板", cls: "amber", anchor: grpShield, local: new THREE.Vector3(0, 72, -2) },
-    { text: "UniKnect 4G 背挂叠层", cls: "", anchor: grp4G, local: new THREE.Vector3(u4x + 12, u4y + 2, u4z - 10) },
-    { text: "折叠 4G 天线", cls: "", anchor: grpAntPivot, local: new THREE.Vector3(0, 96, 0) },
-    { text: "180° 极短走线", cls: "", anchor: grpCables, local: new THREE.Vector3(-72, 38, -4) },
+    { text: "24G LD2410S (20.0×20.0×1.2mm 蓝板)", cls: "", anchor: grp24, local: new THREE.Vector3(r24x, r24y + 13, r24z + 4) },
+    { text: "60G LD6002B (23.0×25.0×1.0mm 绿板)", cls: "amber", anchor: grp60, local: new THREE.Vector3(c60x, c60y + 15, r60z + 4) },
+    { text: "R7 四角 M3 孔 (85×56mm) + 43颗实放元件", cls: "green", anchor: grpR7, local: new THREE.Vector3(r7x0 + 46, r7y0 + 66, r7z + 4) },
+    { text: "[底孔1/2] ESP双Type-C + R7 J1 5V电源线孔", cls: "green", anchor: grpSpine, local: new THREE.Vector3(-32, -3, 22) },
+    { text: "[底孔3/4/5] 4G DC005圆口 + J403 Type-C + SIM卡槽", cls: "amber", anchor: grpSpine, local: new THREE.Vector3(-34, -3, -15) },
+    { text: "[侧孔6] 4G J401 Type-C + S201电源拨杆窗", cls: "", anchor: grpSpine, local: new THREE.Vector3(-72, 68, -11) },
+    { text: "[顶孔7] 3×SMA 天线口 + 115mm 桨叶折叠天线", cls: "", anchor: grpAntPivot, local: new THREE.Vector3(0, 114, 0) },
   ];
   const labelEls = labelSpecs.map(spec => {
     const el = document.createElement("div");
@@ -522,15 +840,15 @@
     return { spec, el };
   });
 
-  // ---------- 15. Orbit / Pan / Zoom ----------
+  // ---------- 12. Orbit / Pan / Zoom ----------
   const ctrl = {
-    target: new THREE.Vector3(0, 42, -2),
-    theta: 0.58, phi: 1.18, radius: 245,
+    target: new THREE.Vector3(0, 68, 0),
+    theta: 0.56, phi: 1.22, radius: 310,
     dragging: false, panning: false, lx: 0, ly: 0
   };
   function updateCam() {
-    ctrl.phi = Math.max(0.08, Math.min(Math.PI - 0.08, ctrl.phi));
-    ctrl.radius = Math.max(90, Math.min(620, ctrl.radius));
+    ctrl.phi = Math.max(0.06, Math.min(Math.PI - 0.06, ctrl.phi));
+    ctrl.radius = Math.max(95, Math.min(720, ctrl.radius));
     camera.position.set(
       ctrl.target.x + ctrl.radius * Math.sin(ctrl.phi) * Math.sin(ctrl.theta),
       ctrl.target.y + ctrl.radius * Math.cos(ctrl.phi),
@@ -564,26 +882,25 @@
   });
   dom.addEventListener("pointerup", () => { ctrl.dragging = false; ctrl.panning = false; });
   dom.addEventListener("wheel", e => {
-    e.preventDefault();
-    ctrl.radius *= (1 + e.deltaY * 0.001);
-    updateCam();
+    e.preventDefault(); ctrl.radius *= (1 + e.deltaY * 0.001); updateCam();
   }, { passive: false });
 
-  // ---------- 16. Interactions ----------
+  // ---------- 13. UI Controls ----------
   let currentMode = "desk";
   let explodeT = 0;
 
   function applyExplode(t) {
     explodeT = t;
-    grpFrontStandoffs.position.z = t * 18;
-    grpR7.position.z = t * 38;
-    grp24.position.z = t * 66;
+    grpCoverFront.position.z = t * 92;
+    grpCoverRear.position.z = -t * 92;
+    grp24.position.z = t * 62;
     grp60.position.z = t * 56;
-    grpFov.position.z = t * 66;
+    grpR7.position.z = t * 34;
+    grpStandoffs.position.z = t * 12;
     grpShield.position.z = -t * 16;
-    grpRearStandoffs.position.z = -t * 32;
-    grp4G.position.z = -t * 54;
-    grpCables.position.x = -t * 12;
+    grp4G.position.z = -t * 48;
+    grpPlugs.position.y = -t * 28;
+    grpFov.position.z = t * 92;
   }
 
   const expSlider = document.getElementById("explode");
@@ -592,7 +909,6 @@
     document.getElementById("explode-val").textContent = v + "%";
     applyExplode(v / 100);
   });
-
   document.getElementById("quick-explode").addEventListener("click", () => {
     const target = explodeT > 0.5 ? 0 : 85;
     expSlider.value = target;
@@ -600,25 +916,31 @@
     applyExplode(target / 100);
   });
 
+  const covChk = document.getElementById("tog-cover");
+  function setCovers(on) {
+    covChk.checked = on;
+    grpCoverFront.visible = on;
+    grpCoverRear.visible = on;
+  }
+  covChk.addEventListener("change", e => setCovers(e.target.checked));
+  document.getElementById("quick-cover").addEventListener("click", () => setCovers(!covChk.checked));
+
   document.getElementById("ant-angle").addEventListener("input", e => {
     const deg = Number(e.target.value);
     document.getElementById("ant-val").textContent = deg === 0 ? "0° (直立)" : (deg + "° (折叠)");
-    grpAntPivot.rotation.z = -deg * Math.PI / 180;
+    grpAntPivot.rotation.z = deg * Math.PI / 180;
   });
-
   document.getElementById("tilt").addEventListener("input", e => {
     const deg = Number(e.target.value);
     document.getElementById("tilt-val").textContent = deg + "°";
     tiltPivot.rotation.x = deg * Math.PI / 180;
   });
-
   document.getElementById("dock-toggle").addEventListener("click", () => {
     const dr = document.getElementById("drawer");
     dr.classList.toggle("collapsed");
     document.getElementById("dock-toggle").textContent =
-      dr.classList.contains("collapsed") ? "控制面板 ▸" : "控制面板 ▾";
+      dr.classList.contains("collapsed") ? "控制与 1:1 尺寸表 ▸" : "控制与 1:1 尺寸表 ▾";
   });
-
   document.getElementById("mode-desk").addEventListener("click", () => {
     currentMode = "desk";
     document.getElementById("mode-desk").classList.add("active");
@@ -631,24 +953,23 @@
     document.getElementById("mode-desk").classList.remove("active");
     grpFeet.visible = false; grpClamp.visible = true; grpPartRef.visible = true;
   });
-
-  document.getElementById("tog-fov").addEventListener("change", e => { grpFov.visible = e.target.checked; });
+  document.getElementById("tog-plugs").addEventListener("change", e => { grpPlugs.visible = e.target.checked; });
   document.getElementById("tog-cables").addEventListener("change", e => { grpCables.visible = e.target.checked; });
+  document.getElementById("tog-fov").addEventListener("change", e => { grpFov.visible = e.target.checked; });
   document.getElementById("tog-shield").addEventListener("change", e => { grpShield.visible = e.target.checked; });
-  document.getElementById("tog-labels").addEventListener("change", e => {
-    labelsLayer.style.display = e.target.checked ? "block" : "none";
-  });
+  document.getElementById("tog-edges").addEventListener("change", e => { cadEdgeLines.forEach(l => { l.visible = e.target.checked; }); });
+  document.getElementById("tog-labels").addEventListener("change", e => { labelsLayer.style.display = e.target.checked ? "block" : "none"; });
   document.getElementById("tog-xray").addEventListener("change", e => {
     const on = e.target.checked;
-    [matShell, matShellDark].forEach(m => { m.transparent = on; m.opacity = on ? 0.30 : 1.0; m.needsUpdate = true; });
+    [matShell, matShellDark].forEach(m => { m.transparent = on; m.opacity = on ? 0.26 : 1.0; m.needsUpdate = true; });
   });
 
   const presets = {
-    iso:   { theta: 0.58, phi: 1.18, radius: 245, target: [0, 42, -2] },
-    front: { theta: 0.0,  phi: 1.48, radius: 230, target: [0, 42, 0] },
-    rear:  { theta: Math.PI - 0.18, phi: 1.32, radius: 235, target: [0, 42, -10] },
-    side:  { theta: Math.PI / 2, phi: 1.48, radius: 210, target: [0, 42, -4] },
-    top:   { theta: 0.0,  phi: 0.12, radius: 270, target: [0, 30, 0] },
+    iso:    { theta: 0.56, phi: 1.22, radius: 310, target: [0, 68, 0] },
+    front:  { theta: 0.0,  phi: 1.50, radius: 285, target: [0, 74, 0] },
+    bottom: { theta: 0.15, phi: 2.38, radius: 255, target: [-22, 26, 2] }, // Direct underside view of all 5 bottom power/USB/SIM holes!
+    rear:   { theta: Math.PI - 0.18, phi: 1.38, radius: 295, target: [0, 74, -8] },
+    left:   { theta: -Math.PI / 2 + 0.15, phi: 1.42, radius: 265, target: [-35, 76, -4] },
   };
   document.querySelectorAll("[data-view]").forEach(btn => {
     btn.addEventListener("click", () => {
@@ -662,11 +983,11 @@
     });
   });
 
-  // ---------- 17. Export Ultra-Compact Bracket STL ----------
+  // ---------- 14. Export 1:1 STL ----------
   document.getElementById("btn-stl").addEventListener("click", () => {
-    const groups = [grpSpine, currentMode === "desk" ? grpFeet : grpClamp];
+    const groups = [grpSpine, grpCoverFront, grpCoverRear, currentMode === "desk" ? grpFeet : grpClamp];
     root.updateMatrixWorld(true);
-    let stl = "solid r7_ultra_compact_sandwich\n";
+    let stl = "solid r7_exact_1to1_enclosure\n";
     const vA = new THREE.Vector3(), vB = new THREE.Vector3(), vC = new THREE.Vector3();
     const cb = new THREE.Vector3(), ab = new THREE.Vector3();
     groups.forEach(g => {
@@ -690,16 +1011,16 @@
         }
       });
     });
-    stl += "endsolid r7_ultra_compact_sandwich\n";
+    stl += "endsolid r7_exact_1to1_enclosure\n";
     const blob = new Blob([stl], { type: "model/stl" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
-    a.download = `r7_sandwich_136x70x34_${currentMode}.stl`;
+    a.download = `r7_1to1_all_power_ports_${currentMode}.stl`;
     a.click();
     URL.revokeObjectURL(a.href);
   });
 
-  // ---------- 18. Render Loop ----------
+  // ---------- 15. Render Loop ----------
   const proj = new THREE.Vector3();
   window.addEventListener("resize", () => {
     camera.aspect = window.innerWidth / window.innerHeight;
